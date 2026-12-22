@@ -368,7 +368,10 @@
     "title": "Rate limiting",
     "policy": "Policy: {0}",
     "rule": "{0} / {1} over {2}s",
-    "queue": "(queue: {0})"
+    "queue": "(queue: {0})",
+    "policy_search": "Trade search",
+    "policy_exchange": "Bulk exchange",
+    "policy_fetch": "Listing fetch"
   },
   "settings": {
     "title": "Settings - Kalandra",

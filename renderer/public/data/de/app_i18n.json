@@ -507,7 +507,10 @@
     "title": "Ratenlimit",
     "policy": "Richtlinie: {0}",
     "rule": "{0} / {1} in {2}s",
-    "queue": "(Warteschlange: {0})"
+    "queue": "(Warteschlange: {0})",
+    "policy_search": "Handelssuche",
+    "policy_exchange": "Mengenhandel",
+    "policy_fetch": "Angebotsabfrage"
   },
   "expedition_prices": {
     "enabled": "Belohnungen von Expedition-Steinen bepreisen (Windows)",

@@ -14,7 +14,7 @@
   >
     <div v-for="limit in limits" :key="limit.policy">
       <div :class="{ 'text-red-400': limit.hasQueue }">
-        {{ t(":policy", [limit.policy]) }}
+        {{ t(":policy", [limit.name]) }}
       </div>
       <div>
         <div v-for="(rule, idx) in limit.rules" :key="idx">
@@ -31,6 +31,7 @@
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { RATE_LIMIT_RULES } from "./common";
+import { RATE_LIMIT_POLICY_KEYS } from "./rate-limit-policies";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
 import { useI18nNs } from "@/web/i18n";
 
@@ -55,6 +56,7 @@ export default defineComponent({
 
       return LIMITS.map((limit) => ({
         policy: limit.policy,
+        name: t(RATE_LIMIT_POLICY_KEYS[limit.policy] ?? limit.policy),
         hasQueue: Array.from(limit.rules).some((rl) => rl.queue.value),
         rules: Array.from(limit.rules).map((rl) => ({
           max: rl.max,
