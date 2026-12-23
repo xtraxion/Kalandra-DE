@@ -55,11 +55,18 @@ Details: [Map check](/map-check).
 ## Expedition prices
 
 Shows a price beside each reward of an Expedition Remnant when you press a hotkey. On Windows, with
-the game in English. It is off until you turn it on in Settings, Price check.
+the game in English. It is off until you turn it on in Settings, Expedition prices.
 
 Details: [Expedition prices](/expedition-prices).
 
 ![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](/reference-images/ExpeditionPrices.png)
+
+## Ritual prices
+
+Prices the items in the Favours window of a Ritual, also those you cannot afford yet: press a hotkey and click an item.
+On Windows. It is off until you turn it on in Settings, Ritual prices.
+
+Details: [Ritual prices](/ritual-prices).
 
 ## Stash search
 
@@ -75,14 +82,13 @@ Details: [Stash search](/stash-search).
 
 ## Stash prices
 
-Reads one public stash tab of yours, normal or quad, from the trade site every few minutes, without a key press, lists the items in it
-that have no price, and prices each of them as a price check would. When you open that tab in the game, it marks
-each item over the stash with its price, or as trash below a threshold. It is off until you turn it on in Settings,
-Stash prices, and it uses trade searches only within the budget you set there.
+Prices the items in one of your public stash tabs while you play. Open the tab and press a hotkey to see the prices over
+the items, with the cheap ones shown as trash. You can also click items one by one, in any tab. It is off until you turn it on
+in Settings, Stash prices.
 
 Details: [Stash prices](/stash-prices).
 
-![A stash tab in the game, with a yellow price frame on each valuable item and a red trash mark on the rest](/reference-images/StashPricesMarks.png)
+![A stash tab in the game, with a yellow price frame on each valuable item and a red trash icon on the rest](/reference-images/StashPricesMarks.png)
 
 ## Chat commands
 

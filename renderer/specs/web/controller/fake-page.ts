@@ -39,6 +39,24 @@ export class FakeElement extends EventTarget {
     this.dispatchEvent(new Event("click"));
   }
 
+  /** The element or a parent with the attribute, for a selector such as `[name]`. */
+  closest(selector: string): FakeElement | null {
+    return this.attributes.has(selector.slice(1, -1))
+      ? this
+      : (this.parentElement?.closest(selector) ?? null);
+  }
+
+  querySelector(selector: string): FakeElement | null {
+    return (
+      this.page.elements.find(
+        (element) =>
+          element !== this &&
+          this.contains(element) &&
+          element.attributes.has(selector.slice(1, -1)),
+      ) ?? null
+    );
+  }
+
   focus() {
     this.page.activeElement = this;
   }
@@ -98,6 +116,7 @@ export class FakePage extends EventTarget {
     bottom: 0,
   });
 
+  documentElement = new FakeElement(this, "html", this.body.box);
   isFocused = true;
   isPopupOpen = false;
   scrolledTo = "";
@@ -144,7 +163,10 @@ export class FakePage extends EventTarget {
 
   querySelectorAll(selector: string) {
     return this.elements.filter(
-      ({ tagName }) => selector === "*" || tagName !== "DIV",
+      ({ tagName, attributes }) =>
+        selector === "*" ||
+        attributes.has("data-controller-stop") ||
+        (tagName !== "DIV" && !attributes.has("data-controller-click")),
     );
   }
 
@@ -159,6 +181,11 @@ export class FakePage extends EventTarget {
           x >= box.left && x < box.right && y >= box.top && y < box.bottom,
       ) ?? null
     );
+  }
+
+  /** Whether the page hides the cursor of the mouse. */
+  get hidesMouse() {
+    return this.documentElement.attributes.has("data-controller-in-use");
   }
 
   /** The name of the element under the cursor. */

@@ -16,7 +16,7 @@ old one and keep that file, so a saved config must survive every update: this is
 - `Config` is the type of the whole config. Its fields: `configVersion`, `leagueId?`, `overlayKey`,
   `overlayBackground`, `overlayBackgroundClose`, `overlayAlwaysClose`, `hideOverlayOnBlur`, `restoreClipboard`,
   `showAttachNotification`, `commands` (each with `text`, `hotkey` and `send`), `clientLog`, `gameConfig`,
-  `windowTitle`, `logKeys`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
+  `windowTitle`, `logKeys`, `alternativePricing`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
   `widgets`, `enableAlphas`, `alphas` (the experimental features turned on: `library`),
   `tipsFrequency` (a `TipsFrequency`) and `readClientLog`.
 - `defaultConfig()` returns a new default config with `configVersion` 51. Among its defaults: `overlayKey` is
@@ -81,7 +81,7 @@ old one and keep that file, so a saved config must survive every update: this is
   runs `addWaystoneMarks()` in `map-check/saved-marks.ts`: Gold found and Abyss marks get a copy under their Waystone ref.
   The `< 49` step sets `expeditionPrices` of a price check widget to false ([expedition-prices.md](expedition-prices.md)),
   `addQuadTab()` in `< 50` sets a stash prices widget's `quadTab` to false, and `addScreenReading()` in `< 51` moves its `toggleKey` to `screenReading`.
-  `< 53` sets `showReferral` to true, and `addControllerConfig()` in `< 54` adds `controller` with the buttons of `< 52`, and `addOverlayButtons()` in `< 55` gives the overlay key L3 and R3 when both are free.
+  `< 53` sets `showReferral` to true, and `addControllerConfig()` in `< 54` adds `controller` with the buttons of `< 52`, and `addOverlayButtons()` in `< 55` gives the overlay key L3 and R3 when both are free. `< 56` sets `alternativePricing` to false, and `< 57` `screenReading.showButton` to true. `< 58` removes `screenReading.searchKey` and its controller buttons, and `< 59` sets `ritualPrices` to false.
 - `initConfig()` loads the config at start and listens for `MAIN->CLIENT::config-changed`. With no contents from
   main it uses `defaultConfig()`, and otherwise `upgradeConfig()` of the parsed file. `Host.configProblem` keeps
   the `ConfigProblem` main sent, and `LoadingAnimation.vue` names it, with the file's path, in the banner it shows
@@ -118,7 +118,7 @@ old one and keep that file, so a saved config must survive every update: this is
   [ipc.md](ipc.md) lists each field and each action with the setting it comes from.
 - `poeWebApi()` returns the trade site host: `www.pathofexile.com` when `preferredTradeSite` is `www`, and
   otherwise `tradeHost(language, realm)` from `trade-host.ts`, the site for `language`, with `pathofexile.tw` for
-  `cmn-Hant` on the `pc-garena` realm. The General settings page names the `tradeHost` of its edited copy.
+  `cmn-Hant` on the `pc-garena` realm. `tradeSite(config)` returns the site that links open, undefined on `pc-garena`.
 
 `renderer/src/web/overlay/widgets.ts` and the widget folders:
 
@@ -240,7 +240,7 @@ which is true only when `enableAlphas` is on and `alphas` includes `library`.
 `renderer/specs/web/shortcut-actions.test.ts` checks the hotkey list that `shortcutActions()` builds.
 `renderer/specs/web/config-repair.test.ts` checks `repairSavedConfig()` on the widget lists that the `< 29` and `< 30`
 steps left in saved configs, and `renderer/specs/web/map-check-marks.test.ts` checks `nameDefaultMarksByRef()`, and
-`trade-host.test.ts` beside it the host `tradeHost()` returns for each language and realm.
+`trade-host.test.ts` beside it the host `tradeHost()` and the site `tradeSite()` return for each language and realm.
 `main/specs/ConfigStore.test.ts` checks `ConfigStore` in a temporary folder: the order of its reads and writes, a write
 that stops partway, a rename that fails while another program has the file open, with the 750 ms of retries on a fake
 clock and the log line of each failed save, a dev run's own file and its copy of `config.json`, a `config.json` that is

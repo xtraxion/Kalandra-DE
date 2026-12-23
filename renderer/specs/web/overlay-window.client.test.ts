@@ -146,7 +146,8 @@ class FakeWindow extends EventTarget {
   devicePixelRatio = 1;
 }
 
-describe("OverlayWindow.vue", () => {
+// The first test compiles the whole overlay, which took over 5 seconds on a busy computer
+describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
   let actual: ConfigModule;
   let mainEvents: EventTarget;
   let sent: IpcEvent[];
@@ -306,6 +307,28 @@ describe("OverlayWindow.vue", () => {
     expect(widgetOf(actual.AppConfig(), MENU).wmWants).toBe("show");
   });
 
+  it("shows the widgets to a controller that uses the prices only in the pricing mode", async () => {
+    const body = await mountOverlay(testWidgets([MENU]));
+    const { pricesUse } = await import("@/web/controller/prices-use");
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    const { isOn } = usePricingMode();
+    pricesUse.value = { back: () => {}, close: () => {} };
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: false,
+      overlay: true,
+    });
+    expect(isDrawn(body, MENU)).toBe(false);
+
+    isOn.value = true;
+    await nextTick();
+    expect(isDrawn(body, MENU)).toBe(true);
+    isOn.value = false;
+    await nextTick();
+    expect(isDrawn(body, MENU)).toBe(false);
+  });
+
   it("hides a hide-on-blur widget when the overlay loses focus, so it stays hidden when the overlay is active again", async () => {
     const body = await mountOverlay(testWidgets([MENU]));
     await receive("MAIN->OVERLAY::focus-change", {
@@ -376,6 +399,12 @@ describe("OverlayWindow.vue", () => {
 
   it("shows the note of the hideout for a few seconds, also while the game is active", async () => {
     const body = await mountOverlay(testWidgets([], { enabled: true }));
+    Object.assign(actual.AppConfig().screenReading, {
+      showButton: false,
+      hideStashNote: false,
+    });
+    await nextTick();
+    const before = renderStates().length;
     actual.AppConfig().readClientLog = true;
     (await import("@/web/background/TradeData")).connectTradeLists();
     await (await import("@/assets/data")).init("en");
@@ -390,11 +419,33 @@ describe("OverlayWindow.vue", () => {
         String(node.props.class).startsWith("_note_"),
       );
     expect(notes()).toHaveLength(1);
-    expect(renderStates()).toEqual([false, true]);
+    expect(renderStates().slice(before)).toEqual([true]);
 
     await vi.advanceTimersByTimeAsync(8000);
     expect(notes()).toHaveLength(0);
-    expect(renderStates()).toEqual([false, true, false]);
+    expect(renderStates().slice(before)).toEqual([true, false]);
+  });
+
+  it("shows the button above the experience bar while the game is active, and not while the overlay is", async () => {
+    const body = await mountOverlay(testWidgets([], { enabled: true }));
+    const count = () =>
+      descendants(body).filter((node) =>
+        String(node.props.class).startsWith("_open_"),
+      ).length;
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: true,
+      overlay: false,
+    });
+    await nextTick();
+    expect(count()).toBe(1);
+    expect(renderStates().at(-1)).toBe(true);
+
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: false,
+      overlay: true,
+    });
+    await nextTick();
+    expect(count()).toBe(0);
   });
 
   it("saves the config with its changes when the window loses focus", async () => {

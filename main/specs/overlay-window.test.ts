@@ -136,6 +136,12 @@ vi.mock("electron-overlay-window", async () => {
   };
 });
 
+// The real one would press keys on this computer
+vi.mock("uiohook-napi", () => ({
+  uIOhook: { keyToggle: () => {} },
+  UiohookKey: {},
+}));
+
 const { OverlayController } = await import("electron-overlay-window");
 const PLATFORM = process.platform;
 
@@ -438,6 +444,12 @@ describe("OverlayWindow", () => {
     await server.emit("OVERLAY->MAIN::focus-game", undefined);
 
     expect(desktop.focus).toEqual(["overlay", "game", "overlay", "game"]);
+
+    await server.emit("OVERLAY->MAIN::focus-overlay", {
+      byController: false,
+    });
+    expect(desktop.focus.at(-1)).toBe("overlay");
+    expect(overlay.isInteractable).toBe(true);
   });
 
   it("handles the overlay key and Escape in the window and in a web view, on the next tick", async () => {

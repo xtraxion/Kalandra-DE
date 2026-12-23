@@ -3,6 +3,7 @@ import type { ControllerAction } from "../../ipc/hotkeys";
 import type { ShortcutAction } from "../../ipc/types";
 import { GameConfig } from "../src/host-files/GameConfig";
 import { Logger } from "../src/RemoteLogger";
+import { HostClipboard, NoItemTextError } from "../src/shortcuts/HostClipboard";
 import { Shortcuts, type ShortcutSettings } from "../src/shortcuts/Shortcuts";
 import { GameWindow } from "../src/windowing/GameWindow";
 import { OverlayWindow } from "../src/windowing/OverlayWindow";
@@ -311,7 +312,7 @@ describe("a hotkey press", () => {
     expect(hook.pressed).toEqual(["F5 up", "Shift up", "Ctrl up"]);
     expect(server.sent).toContainEqual({
       name: "MAIN->CLIENT::widget-action",
-      payload: { target: "Ctrl + Shift + F5" },
+      payload: { target: "Ctrl + Shift + F5", byController: false },
     });
   });
 
@@ -369,6 +370,16 @@ describe("controller buttons", () => {
     expect(hook.pressed).toEqual([]);
   });
 
+  it("tell the page that they come from a controller", async () => {
+    use(READ);
+    await server.emit("OVERLAY->MAIN::controller-press", { buttons: [4, 5] });
+
+    expect(server.sent).toContainEqual({
+      name: "MAIN->CLIENT::widget-action",
+      payload: { target: "read-screen", byController: true },
+    });
+  });
+
   it("run nothing when onTrigger leaves the press out", async () => {
     use(READ);
     shortcuts.onTrigger = () => false;
@@ -394,6 +405,42 @@ describe("controller buttons", () => {
     expect(await press(4, 5)).toEqual([]);
     await press(6);
     expect(toggled).toBe(1);
+  });
+});
+
+describe("Shortcuts.copyItemText", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("presses the copy keys of the advanced descriptions once, returns the text and releases the keys", async () => {
+    vi.spyOn(HostClipboard.prototype, "readItemText").mockImplementation(
+      async (press) => {
+        press();
+        return "Item Class: Rings";
+      },
+    );
+
+    expect(await shortcuts.copyItemText()).toBe("Item Class: Rings");
+    expect(hook.pressed.filter((key) => key === "C tap")).toHaveLength(1);
+    expect(hook.pressed).toContain("Ctrl down");
+    // The keys go up 10 ms later, which would otherwise add them to the presses of a later test
+    await vi.waitFor(() => {
+      expect(hook.pressed.at(-1)).toBe("Ctrl up");
+    });
+  });
+
+  it("returns null without an item, and logs any other failure", async () => {
+    const read = vi.spyOn(HostClipboard.prototype, "readItemText");
+    read.mockRejectedValueOnce(new NoItemTextError());
+    expect(await shortcuts.copyItemText()).toBeNull();
+    expect(logger.history).not.toContain("Failed to copy");
+
+    read.mockRejectedValueOnce(new Error("access denied"));
+    expect(await shortcuts.copyItemText()).toBeNull();
+    expect(logger.history).toContain(
+      "Failed to copy the item text: access denied",
+    );
   });
 });
 
