@@ -1,20 +1,28 @@
 <template>
-  <div class="max-w-md p-2">
+  <div class="p-2">
     <div class="mb-2 bg-gray-700 rounded px-2 py-1 leading-none">
       <i class="fas fa-info-circle"></i> {{ t("settings.clear_hotkey") }}
     </div>
-    <div class="flex flex-col gap-4 mb-8">
-      <HotkeysGeneric :hotkeys="hotkeys" />
-    </div>
-    <div class="mb-8 flex">
-      <label class="flex-1">{{ t("settings.stash_scroll") }}</label>
-      <div class="flex gap-x-4">
-        <ui-radio v-model="stashScroll" :value="true" class="font-poe"
-          >Ctrl + MouseWheel</ui-radio
-        >
-        <ui-radio v-model="stashScroll" :value="false">{{
-          t("Disabled")
-        }}</ui-radio>
+    <div :class="hasController ? 'max-w-xl' : 'max-w-md'">
+      <ui-checkbox class="mb-1" v-model="controllerEnabled">{{
+        t("settings.bind_controller")
+      }}</ui-checkbox>
+      <div class="italic text-gray-500 mb-4">
+        {{ t("settings.bind_controller_explain") }}
+      </div>
+      <div class="flex flex-col gap-4 mb-8">
+        <HotkeysGeneric :hotkeys="hotkeys" />
+      </div>
+      <div class="mb-8 flex">
+        <label class="flex-1">{{ t("settings.stash_scroll") }}</label>
+        <div class="flex gap-x-4">
+          <ui-radio v-model="stashScroll" :value="true" class="font-poe"
+            >Ctrl + MouseWheel</ui-radio
+          >
+          <ui-radio v-model="stashScroll" :value="false">{{
+            t("Disabled")
+          }}</ui-radio>
+        </div>
       </div>
     </div>
   </div>
@@ -38,10 +46,17 @@ import {
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
 
+import { bindingModel, type BindingSlot } from "../controller/bindings";
+import { useControllerFields } from "../controller/controller-fields";
+import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
 
 const props = defineProps(configProp());
+
+const hasController = useControllerFields();
+const buttonsOf = (slot: BindingSlot) =>
+  bindingModel(() => props.config.controller, slot);
 
 const hotkeys = computed<HotkeySchema[]>(() => {
   const priceCheckWidget = requireWidget<PriceCheckWidget>(
@@ -62,10 +77,12 @@ const hotkeys = computed<HotkeySchema[]>(() => {
             modKey: _configModelValue(priceCheckWidget, "hotkeyHold"),
             nonModKey: _configModelValue(priceCheckWidget, "hotkey"),
           },
+          buttons: buttonsOf("price-check"),
         },
         {
           translationKey: "price_check.hotkey_locked",
           config: _configModelValue(priceCheckWidget, "hotkeyLocked"),
+          buttons: buttonsOf("price-check-locked"),
         },
       ],
     },
@@ -73,14 +90,20 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       translationKey: "settings.overlay",
       config: _configModelValue(props.config, "overlayKey"),
       required: true,
+      buttons: buttonsOf("overlay"),
     },
     {
       translationKey: ["map_check.name", "item.info"],
       config: _configModelValue(itemCheckWidget, "hotkey"),
+      buttons: buttonsOf("item-check"),
     },
   ];
 });
 
+const controllerEnabled = configModelValue(
+  () => props.config.controller,
+  "enabled",
+);
 const stashScroll = configModelValue(() => props.config, "stashScroll");
 
 const { t } = useI18n();

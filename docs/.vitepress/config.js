@@ -20,7 +20,7 @@ export default defineConfig({
     }
   },
   themeConfig: {
-    appVersion: '0.20.2',
+    appVersion: '0.22.0',
     github: {
       releasesUrl: 'https://github.com/davidcristian/Kalandra/releases'
     },
@@ -44,7 +44,7 @@ export default defineConfig({
         text: 'Price check',
         items: [
           { text: 'Price check', link: '/price-check' },
-          { text: 'Suggested price', link: '/suggested-price' },
+          { text: 'Estimated value', link: '/suggested-price' },
           { text: 'Item info', link: '/item-info' },
           { text: 'Map check', link: '/map-check' },
           { text: 'Private leagues', link: '/private-leagues' }

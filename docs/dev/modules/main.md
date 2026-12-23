@@ -17,8 +17,8 @@ The entry, the server and the app services, in `main/src/`:
   also resolves when Electron emitted `ready` during that wait, and runs the start function, which creates `Logger`,
   `AppTray`, `GameConfig`, `GameWindow`, `AppUpdater`, `HttpProxy`, `FileWriter` and `GameLogWatcher`, and adds the
   `/uploads/` routes. After a timer, 1 second on Linux, where the window is black instead of transparent otherwise, and
-  0 elsewhere, it creates `OverlayWindow`, `OverlayVisibility`, `Shortcuts`, `TextReader` ([expedition-prices.md](expedition-prices.md)) and `GameCapture`, which
-  handles the page's `getDisplayMedia()` requests ([stash-detection.md](stash-detection.md)). It passes the services to
+  0 elsewhere, it creates `OverlayWindow`, `OverlayVisibility`, `Shortcuts`, `TextReader` ([expedition-prices.md](expedition-prices.md)), `GameCapture`, which
+  handles the page's `getDisplayMedia()` requests, and `ReadingInput` ([stash-detection.md](stash-detection.md)). It passes the services to
   `passHostConfig()`, then starts `uIOhook`, calls `startServer()` and loads the page. When `startServer()` rejects,
   it shows the error box `Kalandra cannot start` and quits, and any other failure there logs
   `error [main] Cannot start the overlay:` with the stack. In development it also installs Vue Devtools.
@@ -100,7 +100,7 @@ The entry, the server and the app services, in `main/src/`:
   `MAIN->CLIENT::unregistered-hotkeys` with the first two kinds and the hotkeys `globalShortcut` refused, after each
   `updateActions()` and when `register()` finds other keys taken. On a press it releases the hotkey's keys through
   `uiohook-napi` (all but the modifiers when `keepModKeys` is set) and runs the action: `toggle-overlay`,
-  `paste-in-chat`, `trigger-event` (broadcasts `MAIN->CLIENT::widget-action`), `stash-search` or `copy-item` (calls `overlay.coverGame()`, presses
+  `paste-in-chat`, `trigger-event` (broadcasts `MAIN->CLIENT::widget-action` unless `onTrigger` returns false), `stash-search` or `copy-item` (calls `overlay.coverGame()`, presses
   the copy keys through `readItemText()`, sends `MAIN->CLIENT::item-text` to the last active client and, with
   `focusOverlay`, makes the overlay active when it was the last active client; it logs each error but `NoItemTextError`
   as `error [Shortcuts] Failed to copy the item text: <message>`). With `logKeys` it logs each key while the game window
@@ -190,7 +190,8 @@ The entry, the server and the app services, in `main/src/`:
   again until a read succeeds; after that, only a new path reads it again.
 - `GameLogWatcher.ts`: `GameLogWatcher.restart(logFile, readLog)` follows `Client.txt` only when `readLog` is true.
   With no path it tries `defaultLogFiles(platform)`, then Steam's other libraries (`steam-logs.ts`), none on macOS;
-  when two exist it logs an error that asks for a path. It polls the file every 100 ms (`fs.watchFile`), starts at the end
+  when two exist it logs an error that asks for a path. When it opens the file, it sends the line of the player's area
+  as `MAIN->CLIENT::last-area`, from `lastAreaLine()` in `last-area.ts`. It polls the file every 100 ms (`fs.watchFile`), starts at the end
   of the file, and sends new non-empty lines as `MAIN->CLIENT::game-log`. `LineSplitter.ts` keeps a partial line until
   the game writes the rest, so a line or a character that the end of a 64 KiB read cuts is sent whole, and it skips a
   line longer than 64 KiB with a warning. Each time it reads, it first compares the open file with the path: when the

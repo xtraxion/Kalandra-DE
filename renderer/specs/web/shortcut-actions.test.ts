@@ -1,10 +1,22 @@
 import { present } from "@specs/present";
-import { describe, expect, it } from "vitest";
-import { shortcutActions } from "@/web/shortcut-actions";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { hotkeyActions, shortcutActions } from "@/web/shortcut-actions";
 import { findWidget } from "@/web/settings/utils";
 import type { ItemCheckWidget } from "@/web/item-check/widget";
 import type { LibraryWidget } from "@/web/library/widget";
+import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { hotkeyConfig, widgetEntry } from "./hotkey-config";
+
+const mode = vi.hoisted(() => ({ onClick: false }));
+vi.mock("@/web/expedition-prices/search-mode", () => ({
+  get SEARCH_ON_CLICK() {
+    return mode.onClick;
+  },
+}));
+
+afterEach(() => {
+  mode.onClick = false;
+});
 
 describe("the hotkeys the renderer sends to main", () => {
   it("joins the price check key to its hold key and always adds the overlay key", () => {
@@ -147,20 +159,96 @@ describe("the hotkeys the renderer sends to main", () => {
     ]);
   });
 
-  it("adds the stash prices toggle key only while stash prices is on", () => {
-    const config = hotkeyConfig();
-    config.widgets.push(
-      widgetEntry(10, "stash-prices", { enabled: true, toggleKey: "Alt + S" }),
-      widgetEntry(11, "stash-prices", { enabled: false, toggleKey: "Alt + X" }),
-      widgetEntry(12, "stash-prices", { enabled: true, toggleKey: null }),
-    );
+  it.each([
+    { stash: false, rewards: false, targets: [] },
+    { stash: true, rewards: false, targets: ["read-screen"] },
+    { stash: false, rewards: true, targets: ["read-screen"] },
+    { stash: true, rewards: true, targets: ["read-screen"] },
+    {
+      stash: false,
+      rewards: true,
+      onClick: true,
+      targets: ["read-screen", "search-rewards"],
+    },
+    { stash: true, rewards: false, onClick: true, targets: ["read-screen"] },
+  ])(
+    "adds the keys that read the screen for the features that are on: %o",
+    ({ stash, rewards, targets, onClick = false }) => {
+      mode.onClick = onClick;
+      const config = hotkeyConfig();
+      Object.assign(config.screenReading, { key: "F7", searchKey: "F8" });
+      config.widgets.push(widgetEntry(10, "stash-prices", { enabled: stash }));
+      Object.assign(
+        present(findWidget<PriceCheckWidget>("price-check", config)),
+        { expeditionPrices: rewards },
+      );
 
-    expect(shortcutActions(config).slice(3)).toEqual([
+      const added = shortcutActions(config).slice(3);
+      expect(added.map(({ action }) => action)).toEqual(
+        targets.map((target) => ({ type: "trigger-event", target })),
+      );
+      expect(added.map(({ shortcut }) => shortcut)).toEqual(
+        ["F7", "F8"].slice(0, targets.length),
+      );
+
+      Object.assign(config.screenReading, { key: null, searchKey: null });
+      expect(shortcutActions(config)).toHaveLength(3);
+    },
+  );
+});
+
+describe("the controller buttons the renderer sends to main", () => {
+  /** A config with buttons on a hotkey without a key, one with a key, and each kind the user adds. */
+  function withButtons(enabled: boolean) {
+    const config = hotkeyConfig();
+    config.controller = {
+      enabled,
+      bindings: { "overlay": [4, 5], "open-wiki": [6], "open-poedb": [] },
+    };
+    config.commands = [
+      { text: "/hideout", hotkey: "F5", buttons: [7], send: true },
+      { text: "/exit", hotkey: null, send: true },
+    ];
+    const entries = [
+      { id: 1, name: "", text: "rune", hotkey: null, buttons: [8] },
+    ];
+    config.widgets.push(
+      widgetEntry(5, "stash-search", { enableHotkeys: true, entries }),
+      widgetEntry(6, "stash-search", { enableHotkeys: false, entries }),
+      widgetEntry(7, "timer", {
+        toggleKey: null,
+        resetKey: null,
+        toggleButtons: [9],
+        resetButtons: [10],
+      }),
+    );
+    return config;
+  }
+
+  it("has the action of each hotkey that has buttons, with or without a key", () => {
+    expect(hotkeyActions(withButtons(true)).controller).toEqual([
+      { buttons: [4, 5], action: { type: "toggle-overlay" } },
+      { buttons: [6], action: { type: "copy-item", target: "open-wiki" } },
       {
-        shortcut: "Alt + S",
-        keepModKeys: true,
-        action: { type: "trigger-event", target: "stash-prices-toggle" },
+        buttons: [7],
+        action: { type: "paste-in-chat", text: "/hideout", send: true },
+      },
+      { buttons: [8], action: { type: "stash-search", text: "rune" } },
+      {
+        buttons: [9],
+        action: { type: "trigger-event", target: "stopwatch-start-stop:7" },
+      },
+      {
+        buttons: [10],
+        action: { type: "trigger-event", target: "stopwatch-reset:7" },
       },
     ]);
+  });
+
+  it("is empty while the setting is off, and leaves the keys as they are", () => {
+    const off = hotkeyActions(withButtons(false));
+
+    expect(off.controller).toEqual([]);
+    expect(off.shortcuts).toEqual(hotkeyActions(withButtons(true)).shortcuts);
   });
 });

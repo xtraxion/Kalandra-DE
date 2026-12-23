@@ -1,3 +1,9 @@
+import {
+  addControllerButtons,
+  addScreenReading,
+  type ScreenReadingConfig,
+  screenReadingDefault,
+} from "./screen-reading/settings";
 import { reactive as deepReactive, shallowRef, toRaw } from "vue";
 import isDeepEqual from "fast-deep-equal";
 import { Host } from "@/web/background/IPC";
@@ -13,7 +19,13 @@ import { addKeysWithoutStep, repairSavedConfig } from "./config-repair";
 import { addMissingWidgets, addNewWidget } from "./missing-widgets";
 import { warnIfNewerConfig } from "./newer-config";
 import * as removed from "./removed-widgets";
-import { shortcutActions } from "./shortcut-actions";
+import { hotkeyActions } from "./shortcut-actions";
+import {
+  addControllerConfig,
+  addOverlayButtons,
+  type ControllerConfig,
+  controllerDefault,
+} from "./controller/bindings";
 import {
   addWaystoneMarks,
   nameDefaultMarksByRef,
@@ -122,6 +134,7 @@ export interface Config {
   commands: Array<{
     text: string;
     hotkey: string | null;
+    buttons?: number[];
     send: boolean;
   }>;
   clientLog: string | null;
@@ -141,10 +154,13 @@ export interface Config {
   alphas: Array<"library">;
   tipsFrequency: TipsFrequency;
   readClientLog: boolean;
+  screenReading: ScreenReadingConfig;
+  controller: ControllerConfig;
+  showReferral: boolean;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 50,
+  configVersion: 55,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -217,6 +233,9 @@ export const defaultConfig = (): Config => ({
   alphas: [],
   tipsFrequency: TipsFrequency.Normal,
   readClientLog: false,
+  screenReading: screenReadingDefault(),
+  controller: controllerDefault(),
+  showReferral: true,
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -753,6 +772,31 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 50;
   }
 
+  if (config.configVersion < 51) {
+    addScreenReading(config);
+    config.configVersion = 51;
+  }
+
+  if (config.configVersion < 52) {
+    addControllerButtons(config);
+    config.configVersion = 52;
+  }
+
+  if (config.configVersion < 53) {
+    config.showReferral ??= true;
+    config.configVersion = 53;
+  }
+
+  if (config.configVersion < 54) {
+    addControllerConfig(config);
+    config.configVersion = 54;
+  }
+
+  if (config.configVersion < 55) {
+    addOverlayButtons(config);
+    config.configVersion = 55;
+  }
+
   return config as Config;
 }
 
@@ -761,9 +805,11 @@ function getConfigForHost(): HostConfig {
   const priceCheck = AppConfig("price-check") as widget.PriceCheckWidget;
   const library = AppConfig("library") as LibraryWidget;
   const stashPrices = AppConfig("stash-prices") as StashPricesWidget;
+  const hotkeys = hotkeyActions(config);
 
   return {
-    shortcuts: shortcutActions(config),
+    shortcuts: hotkeys.shortcuts,
+    controllerActions: hotkeys.controller,
     restoreClipboard: config.restoreClipboard,
     clientLog: config.clientLog,
     gameConfig: config.gameConfig,

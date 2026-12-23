@@ -26,6 +26,7 @@ does not accept a key combination that contains `F12`, which Windows reserves fo
 | **Price check**: **Open without auto-hide** | `Ctrl + Alt + D` | Opens the price check window and keeps it open until you close it. |
 | **Overlay** | `Shift + Space` | Switches between the game and the overlay with its widgets. `Escape` also returns to the game. |
 | **Map check / Item info** | Not Set | Opens Map check for a Waystone that is not unique and for the other items that [Map check](/map-check) lists, and Item info for any other item. |
+| **Enable binding controller buttons** | Off | Adds a controller field beside each hotkey in the settings, and lets you use the overlay with a controller: see [Controller buttons](#controller-buttons). |
 | **Stash tab scrolling** | Ctrl + MouseWheel | While you hold `Ctrl` and the cursor is not over the stash grid, Kalandra presses the Right or Left arrow key for each step of the mouse wheel, which switches stash tabs. Turn off **Mousewheel Zoom** in the game's options (Options, UI) to use it. **Disabled** turns off Kalandra's stash tab scrolling. |
 
 Kalandra does not register a key that the game uses: `Ctrl + C`, `Ctrl + V`, `Ctrl + A`, `Ctrl + F`,
@@ -39,6 +40,33 @@ that another program uses only after the game window has been active, since Kala
 
 More hotkeys are set on the Chat and Item info pages and in the settings of the Stash search, Stopwatch and Library
 widgets.
+
+### Controller buttons
+
+With **Enable binding controller buttons** on, near the top of the Hotkeys page, every hotkey in the settings has a second
+field under **Controller**. Click it and press a button on your controller, or a few together, such as both sticks. The cross beside it
+removes the button. The hotkey on the keyboard still works.
+
+- **Overlay** starts with **L3 + R3**, both sticks pressed together.
+- The game also reacts to what you press, so choose something you do not use there.
+- When one hotkey has a button and another has the same button with more, the first works when you let go of it.
+- Two hotkeys with the same buttons are marked red, and neither works.
+- A price check with **Auto-hide Mode** closes when you press another button or move a stick.
+- Price checks and the other hotkeys for an item copy the item that you selected with the controller.
+
+The setting also lets you use the overlay with the controller, while the overlay is open and not only shown over the game:
+after a press of **Overlay** or **Open without auto-hide**. While a price check with **Auto-hide Mode** is open, the button
+for **Overlay** keeps it open and lets you use it.
+
+| Control | What it does |
+| --- | --- |
+| **D-pad** or left stick | Moves the cursor, a white frame, to the next button or field. The first press shows it. |
+| **Cross / A** | Clicks. On a listing, it shows the item, and on **Instant** and other menus, it opens them. On a number or a list, it starts a change: up and down change it by one, left and right change a number by ten, and **Cross / A** or **Circle / B** ends it. |
+| **Square / X** | Empties a number of a filter, as a right click does. |
+| **Circle / B** | Closes an open menu, or returns to the game. |
+| Right stick | Scrolls. |
+
+Text still needs a keyboard, and the **move** button of a widget and the built-in browser need a mouse.
 
 ## Chat
 
@@ -92,9 +120,9 @@ browser and the timing of price checks. [Price check](/price-check#settings) doc
 ## Stash prices
 
 This page says whether stash prices is on, and sets the tab's name, how often Kalandra checks it, how many trade
-searches it may use, how Kalandra finds the open tab in the game (the capture of the game window on Windows, a hotkey,
-a grid correction and the grid alignment view), and which items it marks over the stash and below which value an item
-is trash. **Price a stash tab in the background**, under **Show a suggested price** on the Price check page, turns it
+searches it may use, the hotkey that shows its marks and how Kalandra finds the grid of the tab
+(a look at the game window on Windows, a grid correction and the grid alignment view), and which items it marks over the stash and below which value an item
+is trash. **Price a stash tab in the background**, under **Show an estimated value** on the Price check page, turns it
 on. [Stash prices](/stash-prices#settings) documents this page.
 
 ## Map check
@@ -176,3 +204,6 @@ Right-click the Kalandra icon in the system tray (the menu bar on macOS) for the
 | **Open in Browser** | Opens Kalandra's page in your default web browser, at `http://localhost` and the port of Kalandra's local server, or at the single network address that `--listen` sets as its host. See [Command-line options](/cmd-flags). The price check then opens in that page until the overlay has the focus again, as [The price check opens in a browser page](/nothing-happens#the-price-check-opens-in-a-browser-page) explains. |
 | **Open config folder** | Opens the `apt-data` folder that holds `config.json`. |
 | **Quit** | Closes Kalandra. |
+
+**Show the author's referral code under the Settings window** is on by default. It shows a box with the Path of Exile 2
+referral code of Kalandra's author. **Hide** in the box unchecks it, and it stays hidden after updates.
