@@ -54,7 +54,7 @@ and for the area. You can type your level into it, and two kinds of log lines up
 
 When Kalandra fails to read a line, it skips the line and reads the lines after it. The first such line after Kalandra
 starts writes `Skipped a Client.txt line that failed: <reason>` to the `Debug` page.
-[Report it on GitHub](https://github.com/davidcristian/Kalandra/issues) with the lines of that page.
+[Report it on GitHub](https://github.com/xtraxion/Kalandra-DE/issues) with the lines of that page.
 
 Kalandra does not store the log. If you also turn on the experimental `Item Data Collection` feature, Kalandra writes
 the events it reads, such as level ups, area changes and deaths, to `client-log.ndjson` in the output folder of that

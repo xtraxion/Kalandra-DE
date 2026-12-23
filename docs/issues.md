@@ -25,7 +25,7 @@ Try these steps in order when Kalandra does not work. The sections after them co
 7. **Reset the settings.** Quit Kalandra, then delete the folder `%APPDATA%\kalandra`. This resets every setting. To
    keep a copy of your settings, first copy the `apt-data` folder inside it, which holds `config.json`. The tray menu
    item **Open config folder** opens `apt-data`.
-8. **Report the problem** if none of this helps: [open an issue](https://github.com/davidcristian/Kalandra/issues)
+8. **Report the problem** if none of this helps: [open an issue](https://github.com/xtraxion/Kalandra-DE/issues)
    on GitHub. Include what you did and what happened, the Kalandra version from the **About** settings page and the
    lines from the **Debug** settings page. If the problem is about an item, also include its text: hover over the item
    in the game, press `Ctrl + Alt + C` and paste. If you bound the game's advanced item descriptions key to another
@@ -44,7 +44,7 @@ Try these steps in order when Kalandra does not work. The sections after them co
 Kalandra 0.20.0 and older could draw the overlay with the wrong size after a change of the display scale in Windows,
 and show only a part of the price check window. Newer versions correct the overlay by themselves on Windows, at the
 latest at the next price check. When the window is still in the wrong place, restart Kalandra while the game runs, then
-[open an issue](https://github.com/davidcristian/Kalandra/issues) with a screenshot of the whole screen and:
+[open an issue](https://github.com/xtraxion/Kalandra-DE/issues) with a screenshot of the whole screen and:
 
 - the resolution and the scale of each display, from Windows Settings, System, Display, and which one shows the game,
 - the display mode and the resolution in the game's options,
@@ -100,4 +100,4 @@ Players report these fixes:
 [Command-line options](/cmd-flags) describes how to add a switch or an option.
 
 More reports are in [an Exiled Exchange 2 issue](https://github.com/Kvan7/Exiled-Exchange-2/issues/673). Report
-Kalandra problems in [Kalandra's issues](https://github.com/davidcristian/Kalandra/issues), not there.
+Kalandra problems in [Kalandra's issues](https://github.com/xtraxion/Kalandra-DE/issues), not there.
