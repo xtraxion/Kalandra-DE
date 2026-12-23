@@ -1672,7 +1672,7 @@ export const KeystoneRuneLine = itemWithLine(
 export const RandomKeystoneLine = itemWithLine(
   UniqueItem,
   "{ Unique Modifier — Mana }\n40% increased Mana Regeneration Rate\n--------",
-  "{ Unique Modifier }\nEldritch Battery(Ancestral Bond-Zealot's Oath)\n--------",
+  "{ Unique Modifier }\nEldritch Battery(Ancestral Bond-Emergency Aid)\n--------",
 );
 // #endregion SharedStatTexts
 
@@ -1843,3 +1843,25 @@ HypnoticKnuckle.category = ItemCategory.Gloves;
 HypnoticKnuckle.rarity = ItemRarity.Rare;
 HypnoticKnuckle.itemLevel = 81;
 // #endregion HypnoticKnuckle
+
+// #region MagicGoldRing
+export const MagicGoldRing = new TestItem(`Item Class: Rings
+Rarity: Magic
+Razor-sharp Gold Ring of Haast
+--------
+Requires: Level 65
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+6(6-15)% increased Rarity of Items found
+--------
+{ Prefix Modifier "Razor-sharp" (Tier: 3) — Damage, Physical, Attack }
+Adds 9(7-11) to 15(14-20) Physical Damage to Attacks
+{ Suffix Modifier "of Haast" (Tier: 1) — Elemental, Cold, Resistance }
++43(41-45)% to Cold Resistance
+`);
+MagicGoldRing.category = ItemCategory.Ring;
+MagicGoldRing.rarity = ItemRarity.Magic;
+MagicGoldRing.itemLevel = 82;
+// #endregion MagicGoldRing

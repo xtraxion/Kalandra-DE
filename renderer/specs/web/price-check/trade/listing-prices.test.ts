@@ -1,17 +1,24 @@
 import { present } from "@specs/present";
 import fs from "fs";
 import path from "path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createSSRApp } from "vue";
+import { renderToString } from "vue/server-renderer";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { Host } from "@/web/background/IPC";
 import { usePoeninja } from "@/web/background/Prices";
+import { init as initI18n } from "@/web/i18n";
 import { PRICE_HOST } from "@/web/background/price-source";
+import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import {
   PricingResult,
   requestResults,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
+import SuggestedPriceLine from "@/web/price-check/trade/SuggestedPrice.vue";
 import {
+  PricedListing,
   SuggestedPrice,
   suggestedPriceText,
   suggestPrice,
@@ -100,10 +107,15 @@ describe("requestResults prices", () => {
 
   beforeEach(async () => {
     setupTests({
-      widgets: [priceCheckWidgetMock({ coreCurrency: "exalted" })],
+      widgets: [
+        priceCheckWidgetMock({ coreCurrency: "exalted", suggestedPrice: true }),
+      ],
     });
     await init("en");
     fetches = [];
+    // One fetch is allowed every 5 seconds, so a limiter left from the last test would delay this one
+    RATE_LIMIT_RULES.FETCH.clear();
+    RATE_LIMIT_RULES.FETCH.add(new RateLimiter(1, 5));
     const priceFile = priceFileWithGreaterChaosOrb();
     const listings = savedListings();
     vi.mocked(Host.proxy).mockImplementation(async (input) => {
@@ -123,6 +135,10 @@ describe("requestResults prices", () => {
         poeninja.findPriceByQuery({ ns: "ITEM", name: "Greater Chaos Orb" }),
       ).not.toBeNull(),
     );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("values a Greater Chaos Orb price by its trade tag, fresh and from the cache", async () => {
@@ -169,6 +185,30 @@ describe("requestResults prices", () => {
       sellers: 14,
       leftOut: 0,
     });
+  });
+
+  it("shows the reliability for the number of listings the search matched", async () => {
+    vi.stubGlobal("document", { documentElement: { lang: "" } });
+    const listings = Array.from(
+      { length: 20 },
+      (_, i): PricedListing => ({
+        priceDivines: 3,
+        accountName: `seller-${i}`,
+        isMine: false,
+        isInstantBuyout: true,
+        listedAt: 0,
+      }),
+    );
+    const line = async (matched?: number) => {
+      const props = { listings, matched, loading: false };
+      const app = createSSRApp(SuggestedPriceLine, props);
+      app.use(await initI18n("en"));
+      return renderToString(app);
+    };
+
+    expect(await line(20)).toContain("high reliability");
+    expect(await line()).toContain("high reliability");
+    expect(await line(10000)).toContain("medium reliability");
   });
 
   it("writes the estimated value in Exalted Orbs, and each part from about one Divine Orb on in those", () => {

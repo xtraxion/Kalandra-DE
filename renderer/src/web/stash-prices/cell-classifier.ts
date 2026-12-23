@@ -18,6 +18,9 @@ export const CORNER_INSET = 0.1;
 // (4, 4, 42), the red of an item the character cannot use about (60, 4, 5), and an empty cell's corner about (8, 8, 8)
 const ITEM_HUE = 18;
 const UNUSABLE_HUE = 25;
+// The item under the mouse has a dark green, (2, 29, 2) in a screenshot; green item art is lighter
+const HOVERED_HUE = 18;
+const HOVERED_OTHER = 20;
 const EMPTY_BRIGHTNESS = 40;
 const EMPTY_SPREAD = 10;
 
@@ -25,7 +28,9 @@ const EMPTY_SPREAD = 10;
 export function pixelKind(red: number, green: number, blue: number): PixelKind {
   if (
     blue - Math.max(red, green) >= ITEM_HUE ||
-    red - Math.max(green, blue) >= UNUSABLE_HUE
+    red - Math.max(green, blue) >= UNUSABLE_HUE ||
+    (Math.max(red, blue) <= HOVERED_OTHER &&
+      green - Math.max(red, blue) >= HOVERED_HUE)
   ) {
     return "item";
   }
@@ -47,7 +52,8 @@ export function cellState(kinds: readonly PixelKind[]): CellState {
   return items === 0 && empties >= 3 ? "empty" : "unknown";
 }
 
-function kindAt(image: PixelImage, x: number, y: number): PixelKind {
+/** Returns the kind of the pixel at a place of the image, `other` outside of it. */
+export function kindAt(image: PixelImage, x: number, y: number): PixelKind {
   const column = Math.floor(x);
   const row = Math.floor(y);
   if (column < 0 || row < 0 || column >= image.width || row >= image.height) {
@@ -57,16 +63,17 @@ function kindAt(image: PixelImage, x: number, y: number): PixelKind {
   return pixelKind(image.data[at], image.data[at + 1], image.data[at + 2]);
 }
 
-/** Returns the state of each cell of a grid with `side` cells on a side, row by row. */
+/** Returns the state of each cell of a grid with `side` cells in a row, row by row. */
 export function classifyCells(
   image: PixelImage,
   grid: Grid,
   side: number,
+  rows = side,
+  near = CORNER_INSET,
 ): CellState[] {
-  const near = CORNER_INSET;
-  const far = 1 - CORNER_INSET;
+  const far = 1 - near;
   const states: CellState[] = [];
-  for (let row = 0; row < side; row++) {
+  for (let row = 0; row < rows; row++) {
     for (let column = 0; column < side; column++) {
       const x = (fraction: number) =>
         grid.left + (column + fraction) * grid.cell;

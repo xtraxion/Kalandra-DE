@@ -188,6 +188,8 @@ modify it or it has sockets, and for a ring, amulet or jewel that is not unique 
 With **Enable builtin browser** on, **Trade** opens the search in the [built-in browser](/quick-start#terms), and the
 arrow button next to it opens your default browser. With it off, **Trade** opens your default browser. Press the
 overlay key to switch between the built-in browser and the game.
+Your default browser opens the trade site on `pathofexile2.com`. The built-in browser opens the older one on
+`pathofexile.com`, whose sign-in Kalandra's searches use.
 
 Requests that Kalandra sends to the trade site use the sign-in of the built-in browser, which is how a
 [private league](/private-leagues) search works. Its requests to other sites, such as its price service, send no
@@ -227,8 +229,6 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | --- | --- | --- |
 | **League**, **Refresh** and **or Private League** | a league from the list | The league to search and estimate. **Refresh** loads the list again. For a private league, enter its name: see [Private leagues](/private-leagues). |
 | **Account name** | empty | Your account name, so your own listings show **You**. |
-| **Price the rewards of Expedition Remnants (Windows)** | off | Turns on the [Expedition prices](/expedition-prices) and shows their hotkeys. |
-| **Show an estimated value (experimental)** | on | Shows the [estimated value](/suggested-price) line over the listings, searches at once for a normal, magic or rare item and ticks the valuable stats of a rare. Under it, **Price a stash tab in the background**, off by default, turns on [stash prices](/stash-prices), and unchecking the estimated value turns it off. |
 | **Show seller** | **No** | Adds a **Seller** column with the **Account name** or the **Last character name**. |
 | **Fill stat values** | 10% | How far from the item's value the minimum (or maximum) starts, from 0 to 50. **Exact value** sets 0. An exact search takes at most 2% ([Filters](#filters)). |
 | **Primary base currency:** | Exalted Orb | Exalted Orb or Chaos Orb, for estimates, the title bar rate and prices in brackets. With Chaos Orb, these show in Exalted Orbs while one Divine Orb costs fewer than 5 Chaos Orbs. |
@@ -247,4 +247,4 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | **Initial clipboard check delay(after copy-item keybind is pressed)** | 48 milliseconds | How long Kalandra waits before it first reads the clipboard, from 5 to 400. |
 
 The trade site Kalandra uses follows the app language. For a language other than English, **Preferred trade site**
-in the General settings switches it to www.pathofexile.com. See [Settings](/settings).
+in the General settings switches it to the English site. See [Settings](/settings).

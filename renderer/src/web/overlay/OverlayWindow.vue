@@ -12,6 +12,7 @@
     <stash-highlights v-if="stashHighlights" />
     <expedition-prices v-if="expeditionPrices" />
     <screen-note v-if="screenNote" />
+    <open-button v-if="openButton" />
     <template v-for="widget of widgets" :key="widget.wmId">
       <component
         v-show="isVisible(widget.wmId)"
@@ -71,10 +72,13 @@ import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
 import ExpeditionPrices from "@/web/expedition-prices/ExpeditionPrices.vue";
 import { useExpeditionPrices } from "@/web/expedition-prices/use-expedition-prices";
+import OpenButton from "@/web/screen-reading/OpenButton.vue";
 import ScreenNote from "@/web/screen-reading/ScreenNote.vue";
 import { useScreenReader } from "@/web/screen-reading/use-screen-reader";
 import { startControllerActions } from "@/web/controller/controller-actions";
+import { pricesUse } from "@/web/controller/prices-use";
 import StashHighlights from "@/web/stash-prices/StashHighlights.vue";
+import { usePricingMode } from "@/web/stash-prices/use-pricing-mode";
 import { useStashHighlights } from "@/web/stash-prices/use-stash-highlights";
 import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
@@ -86,6 +90,7 @@ export default defineComponent({
   components: {
     ExpeditionPrices,
     LoadingAnimation,
+    OpenButton,
     ScreenNote,
     StashHighlights,
   },
@@ -95,7 +100,6 @@ export default defineComponent({
     const { handleLines } = useClientLog();
 
     const active = shallowRef(!Host.isElectron);
-    const gameFocused = shallowRef(false);
     const hideUI = shallowRef(false);
     const showEditingNotification = shallowRef(false);
 
@@ -133,24 +137,38 @@ export default defineComponent({
       }
     });
 
+    const { isCopying, isOn: isPricing } = usePricingMode();
+    // A controller that uses only the buttons of the prices has the focus, but the game shows as without the overlay
+    const showsOnlyPrices = computed(
+      () => pricesUse.value !== null && !isPricing.value,
+    );
+    const focus = shallowRef({ overlay: active.value });
     Host.onEvent("MAIN->OVERLAY::focus-change", (state) => {
-      active.value = state.overlay;
-      gameFocused.value = state.game;
-
-      if (active.value === false) {
-        for (const w of widgets.value) {
-          if (w.wmFlags.includes("hide-on-blur")) {
-            hide(w.wmId);
-          }
-        }
-      } else {
-        for (const w of widgets.value) {
-          if (w.wmFlags.includes("hide-on-focus")) {
-            hide(w.wmId);
-          }
-        }
-      }
+      // The widgets would flash for each item that the pricing mode copies
+      if (!state.overlay && isCopying()) return;
+      focus.value = state;
     });
+    watch(
+      [focus, showsOnlyPrices],
+      ([state, hidden]) => {
+        active.value = state.overlay && !hidden;
+
+        if (active.value === false) {
+          for (const w of widgets.value) {
+            if (w.wmFlags.includes("hide-on-blur")) {
+              hide(w.wmId);
+            }
+          }
+        } else {
+          for (const w of widgets.value) {
+            if (w.wmFlags.includes("hide-on-focus")) {
+              hide(w.wmId);
+            }
+          }
+        }
+      },
+      { flush: "sync" },
+    );
     Host.onEvent("MAIN->OVERLAY::visibility", (e) => {
       hideUI.value = !e.isVisible;
     });
@@ -277,8 +295,12 @@ export default defineComponent({
       () => pricedRows.value.length > 0 && !hideUI.value,
     );
 
-    const { note } = useScreenReader();
+    const { note, button } = useScreenReader();
     const screenNote = computed(() => note.value !== null && !hideUI.value);
+    // Main takes its click, and only while the game is active
+    const openButton = computed(
+      () => button.value !== null && !active.value && !hideUI.value,
+    );
 
     const isOverlayVisible = computed(() => {
       if (!Host.isElectron) return true;
@@ -286,7 +308,7 @@ export default defineComponent({
       if (showEditingNotification.value) return true;
       if (AppConfig().logKeys) return true;
       if (stashHighlights.value || expeditionPrices.value) return true;
-      if (screenNote.value) return true;
+      if (screenNote.value || openButton.value) return true;
 
       return visibilityState.value.some((w) => w.isVisible);
     });
@@ -419,6 +441,7 @@ export default defineComponent({
       stashHighlights,
       expeditionPrices,
       screenNote,
+      openButton,
     };
   },
 });

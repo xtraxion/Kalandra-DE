@@ -16,6 +16,7 @@ import type { Config } from "@/web/Config";
 import type { TextImage } from "@/web/expedition-prices/reward-text-image";
 import { screenReadingDefault } from "@/web/screen-reading/settings";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
+import { RITUAL_PLACES, ritualGrid } from "@/web/stash-prices/ritual-grid";
 import { stashGrid } from "@/web/stash-prices/stash-grid";
 import {
   stashPricesDefault,
@@ -31,13 +32,7 @@ const game = vi.hoisted(() => ({
   readings: 0,
   failure: null as Error | null,
 }));
-const mode = vi.hoisted(() => ({ onClick: false }));
-vi.mock("@/web/expedition-prices/search-mode", () => ({
-  get SEARCH_ON_CLICK() {
-    return mode.onClick;
-  },
-}));
-
+const mode = { onClick: false };
 const trade = vi.hoisted(() => ({ searched: [] as string[] }));
 
 vi.mock("@/web/screen-reading/game-frame", () => ({
@@ -115,6 +110,10 @@ const STASH = new SyntheticFrame(VIEW.width, VIEW.height)
     [{ x: 0, y: 0, w: 2, h: 3 }],
   );
 
+const RITUAL = new SyntheticFrame(VIEW.width, VIEW.height)
+  .gameWorld()
+  .stash(ritualGrid(VIEW, RITUAL_PLACES[0]), 12, [{ x: 0, y: 0, w: 2, h: 3 }]);
+
 let sent: IpcEvent[];
 let events: EventTarget;
 
@@ -130,6 +129,7 @@ async function start({ stash, rewards = true, config, userAgent }: Setup = {}) {
   vi.stubGlobal("navigator", { userAgent: userAgent ?? WINDOWS });
   setupTests({
     readClientLog: true,
+    alternativePricing: mode.onClick,
     widgets: [
       reactive(priceCheckWidgetMock({ expeditionPrices: rewards })),
       reactive({ ...stashPricesDefault(), wmId: 3, enabled: true, ...stash }),
@@ -177,9 +177,12 @@ async function receive<N extends IpcEvent["name"]>(
   await vi.advanceTimersByTimeAsync(0);
 }
 
-async function press(image: PixelImage, target = "read-screen") {
+async function press(image: PixelImage, byController = false) {
   game.image = image;
-  await receive("MAIN->CLIENT::widget-action", { target });
+  await receive("MAIN->CLIENT::widget-action", {
+    target: "read-screen",
+    byController,
+  });
 }
 
 const areaLine = (area: string) =>
@@ -274,6 +277,25 @@ describe("the hotkey that reads the game window", () => {
       expect(game.readings).toBe(1);
     },
   );
+
+  it("finds the items of a Ritual in a map, with only the Ritual prices on", async () => {
+    const { marks, note } = await start({
+      rewards: false,
+      stash: { enabled: false },
+    });
+    await enter("MapWharf");
+    await press(RITUAL);
+    expect(game.readings).toBe(0);
+
+    const { AppConfig } = await import("@/web/Config");
+    AppConfig().ritualPrices = true;
+    await press(NOTHING);
+    expect(note.value?.text).toBe("screen_reading.nothing_found");
+    await press(RITUAL);
+    expect(marks.open).toBe(true);
+    expect(marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+    expect(reader.calls).toEqual([]);
+  });
 
   it.each([
     ["HideoutShrine", "screen_reading.no_tab"],
@@ -411,11 +433,11 @@ describe("what main knows of the reading", () => {
     expect(shown?.buttons[0].y).toBeCloseTo(nova.top + 50);
     expect(shown?.buttons[0].x).toBeGreaterThan(100 + nova.left + nova.width);
 
-    await receive("MAIN->OVERLAY::reading-button", { button: 1 });
+    await receive("MAIN->OVERLAY::reading-button", { id: "row-2" });
     expect(trade.searched).toEqual(["Repulsion"]);
     expect(lastShown()?.buttons).toHaveLength(1);
 
-    await receive("MAIN->OVERLAY::reading-button", { button: 7 });
+    await receive("MAIN->OVERLAY::reading-button", { id: "row-7" });
     expect(trade.searched).toHaveLength(1);
   });
 
@@ -429,8 +451,8 @@ describe("what main knows of the reading", () => {
 
     await enter("HideoutShrine");
     await press(STASH);
-    expect(lastShown()).toEqual({
-      buttons: [],
+    expect(lastShown()).toMatchObject({
+      buttons: [{ id: "hide-marks" }],
       closeOnClick: false,
       closeOnWheel: "ctrl",
     });
@@ -438,16 +460,107 @@ describe("what main knows of the reading", () => {
     expect(marks.open).toBe(false);
   });
 
-  it("searches every gem with the other hotkey, which reads nothing", async () => {
+  it("copies the clicked item of any tab in the pricing mode, and offers it again when the cursor left it", async () => {
     mode.onClick = true;
+    reader.state.listings = [];
     await start();
-    await enter("MapWharf");
-    await press(PANEL);
-    await press(PANEL, "search-rewards");
+    await enter("HideoutShrine");
+    await press(STASH);
+    expect(lastShown()?.buttons.map(({ id }) => id)).toEqual([
+      "pricing-mode",
+      "hide-marks",
+    ]);
+    expect(reader.calls).not.toContain("opened 3");
 
-    expect(trade.searched).toEqual(["Frostflame Nova"]);
-    expect(lastShown()?.buttons).toEqual([]);
+    const { useStashHighlights } = await import(
+      "@/web/stash-prices/use-stash-highlights"
+    );
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    const { view } = useStashHighlights();
+    const states = () => view.value.boxes.map(({ id, state }) => [id, state]);
+    await receive("MAIN->OVERLAY::reading-button", { id: "pricing-mode" });
+    expect(states()).toEqual([["item-0-0", "offer"]]);
+
+    usePricingMode().press("item-0-0");
+    expect(sent).toContainEqual({
+      name: "OVERLAY->MAIN::copy-item",
+      payload: { id: "item-0-0", at: null },
+    });
+    expect(states()).toEqual([["item-0-0", "searching"]]);
+    await receive("MAIN->OVERLAY::item-copied", {
+      id: "item-0-0",
+      text: "Item Class: Rings",
+      area: { left: 0, top: 0, right: 0, bottom: 0 },
+    });
+    expect(states()).toEqual([["item-0-0", "failed"]]);
+
+    await receive("MAIN->OVERLAY::close-reading", { by: "escape" });
+    await press(STASH);
+    expect(states()).toEqual([]);
+  });
+});
+
+describe("the button above the experience bar", () => {
+  const withButton = { screenReading: screenReadingDefault() };
+  const click = async () => {
+    await receive("MAIN->OVERLAY::reading-button", { id: "open-prices" });
+  };
+
+  it("reads the window once per click, and is gone while the marks show", async () => {
+    const { marks, button } = await start({ config: withButton });
+    await enter("HideoutShrine");
+    expect(button.value).not.toBeNull();
+    expect(lastShown()).toMatchObject({
+      buttons: [{ id: "open-prices" }],
+      closeOnClick: false,
+      closeOnWheel: "never",
+    });
+    // Between the counters of a Ritual in a 2000 x 1124 screenshot: the tribute ends 62 pixels right of the middle, and
+    // the next one starts at 293. The overlay starts at 100, 50 on the screen
+    const [{ x, width }] = lastShown()?.buttons ?? [];
+    const fromMiddle = (x - 100 - VIEW.width / 2) / VIEW.height;
+    expect(fromMiddle).toBeGreaterThan(62 / 1124);
+    expect(fromMiddle + width / VIEW.height).toBeLessThan(293 / 1124);
+
+    game.image = STASH;
+    await click();
     expect(game.readings).toBe(1);
+    expect(marks.open).toBe(true);
+    expect(button.value).toBeNull();
+
+    await receive("MAIN->OVERLAY::reading-button", { id: "hide-marks" });
+    expect(marks.open).toBe(false);
+    expect(button.value).not.toBeNull();
+    expect(game.readings).toBe(1);
+  });
+
+  it.each<[string, Setup, string, boolean]>([
+    ["a hideout with stash prices", { rewards: false }, "HideoutShrine", true],
+    ["a map without Expedition prices", { rewards: false }, "MapWharf", false],
+    ["a map", { stash: { enabled: false } }, "MapWharf", true],
+    [
+      "a hideout without stash prices",
+      { stash: { enabled: false } },
+      "HideoutShrine",
+      false,
+    ],
+    [
+      "a hideout with its setting off",
+      {
+        config: {
+          screenReading: { ...screenReadingDefault(), showButton: false },
+        },
+      },
+      "HideoutShrine",
+      false,
+    ],
+  ])("in %s", async (_, setup, area, isShown) => {
+    const { button } = await start({ config: withButton, ...setup });
+    await enter(area);
+
+    expect(button.value !== null).toBe(isShown);
   });
 });
 
@@ -524,7 +637,13 @@ describe("entering an area", () => {
   });
 
   const reading = (changes: Partial<Config["screenReading"]>): Setup => ({
-    config: { screenReading: { ...screenReadingDefault(), ...changes } },
+    config: {
+      screenReading: {
+        ...screenReadingDefault(),
+        hideStashNote: false,
+        ...changes,
+      },
+    },
   });
 
   it.each<[string, Setup, string | undefined]>([
@@ -535,7 +654,11 @@ describe("entering an area", () => {
     ["G_Endgame_Town", {}, undefined],
     ["HideoutShrine", { stash: { enabled: false } }, undefined],
     ["ExpeditionLogBook_Reef", { rewards: false }, undefined],
-    ["HideoutShrine", reading({ hideStashNote: true }), undefined],
+    [
+      "HideoutShrine",
+      { config: { screenReading: screenReadingDefault() } },
+      undefined,
+    ],
     ["HideoutShrine", reading({ hideRemnantNote: true }), "press_stash"],
     ["ExpeditionLogBook_Reef", reading({ hideRemnantNote: true }), undefined],
     [
@@ -549,7 +672,11 @@ describe("entering an area", () => {
       "HideoutShrine",
       {
         config: {
-          screenReading: { ...screenReadingDefault(), key: null },
+          screenReading: {
+            ...screenReadingDefault(),
+            key: null,
+            hideStashNote: false,
+          },
           controller: { enabled: true, bindings: { "read-screen": [10] } },
         },
       },
@@ -573,5 +700,151 @@ describe("entering an area", () => {
     await vi.advanceTimersByTimeAsync(1);
 
     expect(note.value).toBeNull();
+  });
+});
+
+describe("the prices that a controller asks for", () => {
+  const focusEvents = () =>
+    sent
+      .splice(0)
+      .map(({ name }) => name)
+      .filter((name) => name.includes("focus"));
+  const [TO_OVERLAY, TO_GAME] = [
+    "OVERLAY->MAIN::focus-overlay",
+    "OVERLAY->MAIN::focus-game",
+  ];
+
+  async function use() {
+    const { pricesUse } = await import("@/web/controller/prices-use");
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    return { pricesUse, mode: usePricingMode() };
+  }
+
+  async function showStash(byController = true) {
+    mode.onClick = true;
+    reader.state.listings = [];
+    const started = await start();
+    await enter("HideoutShrine");
+    await press(STASH, byController);
+    return { ...started, ...(await use()) };
+  }
+
+  it("take the controller to the two buttons, then to the items, and one step back each time", async () => {
+    const { marks, pricesUse, mode } = await showStash();
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+    expect(mode.isOn.value).toBe(false);
+
+    mode.press("pricing-mode");
+    await nextTick();
+    expect(mode.isOn.value).toBe(true);
+    pricesUse.value?.back();
+    await nextTick();
+    expect([mode.isOn.value, marks.open]).toEqual([false, true]);
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+
+    pricesUse.value?.back();
+    await nextTick();
+    expect([marks.open, pricesUse.value]).toEqual([false, null]);
+    expect(focusEvents()).toEqual([TO_GAME]);
+  });
+
+  it("close at once from the pricing mode, with the cross or the button of the hotkey", async () => {
+    const { marks, pricesUse, mode } = await showStash();
+    mode.press("pricing-mode");
+    pricesUse.value?.close();
+    await nextTick();
+    expect([marks.open, mode.isOn.value, pricesUse.value]).toEqual([
+      false,
+      false,
+      null,
+    ]);
+    expect(focusEvents()).toContain(TO_GAME);
+  });
+
+  it("let the controller go when the user returns to the game, but not for a copy", async () => {
+    const { marks, pricesUse, mode } = await showStash();
+    mode.press("pricing-mode");
+    mode.press("item-0-0");
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: true,
+      overlay: false,
+    });
+    expect(pricesUse.value).not.toBeNull();
+    await receive("MAIN->OVERLAY::item-copied", {
+      id: "item-0-0",
+      text: null,
+      area: { left: 0, top: 0, right: 0, bottom: 0 },
+    });
+
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: true,
+      overlay: false,
+    });
+    expect([pricesUse.value, marks.open]).toEqual([null, true]);
+  });
+
+  it("send the mouse to the middle of the item that the controller selected, and only then", async () => {
+    const cursor = await import("@/web/controller/cursor");
+    const { mode, marks } = await showStash();
+    mode.press("pricing-mode");
+    sent = [];
+    const selected = vi.spyOn(cursor, "cursorElement");
+    selected.mockReturnValue(Object.create(null));
+    mode.press("item-0-0");
+    const { left, top, cell } = marks.grid;
+    expect(sent).toContainEqual({
+      name: "OVERLAY->MAIN::copy-item",
+      payload: {
+        id: "item-0-0",
+        at: {
+          x: Math.round(window.screenX + left + cell),
+          y: Math.round(window.screenY + top + 1.5 * cell),
+        },
+      },
+    });
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ["with a key", async () => await showStash(false)],
+    [
+      "in the usual price checks",
+      async () => {
+        await start();
+        await enter("HideoutShrine");
+        await press(STASH, true);
+      },
+    ],
+  ])("leave the focus with the game %s", async (_, show) => {
+    await show();
+    expect(focusEvents()).toEqual([]);
+    expect((await use()).pricesUse.value).toBeNull();
+  });
+
+  it("work for a Ritual", async () => {
+    await start({ config: { ritualPrices: true } });
+    await enter("MapWharf");
+    await press(RITUAL, true);
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+  });
+
+  it("let the controller search the gems of an Expedition, and keep the prices when it goes back", async () => {
+    mode.onClick = true;
+    const { rows } = await start();
+    await enter("MapWharf");
+    await press(PANEL, true);
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+    const { pricesUse } = await use();
+    pricesUse.value?.back();
+    expect(focusEvents()).toEqual([TO_GAME]);
+    expect([rows.value.length, pricesUse.value]).toEqual([5, null]);
+
+    await press(PANEL, true);
+    await press(PANEL, true);
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+    pricesUse.value?.close();
+    await nextTick();
+    expect([rows.value, focusEvents()]).toEqual([[], [TO_GAME]]);
   });
 });

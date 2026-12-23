@@ -7,8 +7,8 @@ by default) and click the cog icon in the main button bar, the row of icons that
 its widgets. Click **Save** at the bottom of the window to apply your changes and store them in `config.json`
 ([where it is](/download#where-kalandra-keeps-your-settings)), or **Cancel** to close the window without them.
 
-The menu on the left lists the pages in this order: Hotkeys, Chat, General, Price check, Stash prices, Map check,
-Item info, Leveling, Help, Debug and About. The **Quit** button under the menu closes Kalandra.
+The menu on the left lists the pages in this order: Hotkeys, Chat, General, Price check with Estimated value, Price
+overlay with Stash prices, Expedition prices and Ritual prices under it, Map check, Item info, Leveling, Help, Debug and About. The **Quit** button under the menu closes Kalandra.
 
 A bar under the window scrolls the names of Awakened PoE Trade's patrons, as thanks to the project that Kalandra is
 built on. Move the mouse over the bar to see all the names at once.
@@ -57,6 +57,9 @@ removes the button. The hotkey on the keyboard still works.
 The setting also lets you use the overlay with the controller, while the overlay is open and not only shown over the game:
 after a press of **Overlay** or **Open without auto-hide**. While a price check with **Auto-hide Mode** is open, the button
 for **Overlay** keeps it open and lets you use it.
+
+When you open the [stash](/stash-prices#price-items-one-by-one), Ritual or Expedition prices with the controller and price the items
+one by one, the controller uses only the buttons of the prices.
 
 | Control | What it does |
 | --- | --- |
@@ -117,13 +120,23 @@ path of the one you play.
 This page sets the league, your account name, how stat filters are filled, how prices are shown, the built-in
 browser and the timing of price checks. [Price check](/price-check#settings) documents this page.
 
-## Stash prices
+- **Estimated value** turns the [estimated value](/suggested-price) on or off.
 
-This page says whether stash prices is on, and sets the tab's name, how often Kalandra checks it, how many trade
-searches it may use, the hotkey that shows its marks and how Kalandra finds the grid of the tab
-(a look at the game window on Windows, a grid correction and the grid alignment view), and which items it marks over the stash and below which value an item
-is trash. **Price a stash tab in the background**, under **Show an estimated value** on the Price check page, turns it
-on. [Stash prices](/stash-prices#settings) documents this page.
+## Price overlay
+
+The settings that the stash, Expedition and Ritual prices share. **Open Price check** opens the page where you select your
+league and enter your account name.
+
+| Label | Default | What it changes |
+| --- | --- | --- |
+| **Show / hide prices** | `F6` | Shows and hides the [stash prices](/stash-prices#show-the-prices) the [Expedition prices](/expedition-prices) and the [Ritual prices](/ritual-prices). |
+| **Show button above the XP bar** | On | Does the same as the hotkey with a click. |
+| **Use alternative Stash / Expedition price checking** | Off | Prices only the items and gems you click. See [Stash prices](/stash-prices#price-items-one-by-one) and [Expedition prices](/expedition-prices#search-the-gems-one-by-one). |
+| **Max trade searches per 6 hours** | 400 | Kalandra stops its automatic searches at this number, which includes your own price checks. The trade site allows 600. 0 turns the automatic searches off. |
+
+- **Stash prices** has the settings of the [stash prices](/stash-prices#settings).
+- **Expedition prices** turns the [Expedition prices](/expedition-prices) on or off.
+- **Ritual prices** turns the [Ritual prices](/ritual-prices) on or off.
 
 ## Map check
 
@@ -180,19 +193,19 @@ the Path of Exile 2 subreddit and the pathofexile Discord server. They are not K
 
 ## Settings of one widget
 
-The **edit** button of these widgets opens the settings window with only that widget's page:
+The **edit** button of these widgets opens the settings window with only the pages of that widget:
 
 - **Stash search**: the widget title, the searches and their hotkeys. [Stash search](/stash-search) documents it.
 - **Stopwatch**: the **Start and Pause** and **Reset** hotkeys. [Extra widgets](/extra-widgets#stopwatch)
   documents it.
 - **Library**: the hotkey that logs an item, the output folder and which mods a recording keeps.
   [Item data](/item-data) documents it.
-- **Stash prices**: the **Stash prices** page. [Stash prices](/stash-prices) documents it.
+- **Stash prices**: the **Stash prices** and **Price overlay** pages. [Stash prices](/stash-prices) documents it.
 - **XP tracker**: the **Leveling** page, with **PoE log file**, **Allow reading of Client.txt file** and
   **Show experience gain percentage**. [XP tracker](/xp-tracker) documents it.
 
 The **edit** button of the Map check and Item info window opens the **Item info** and **Map check** pages. A click on
-the title of the price check window opens the **Price check** page.
+the title of the price check window opens the **Price check** and **Estimated value** pages.
 
 ## Tray menu
 

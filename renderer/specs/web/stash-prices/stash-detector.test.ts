@@ -9,6 +9,7 @@ import {
   type TabLayout,
   type Viewport,
 } from "@/web/stash-prices/stash-grid";
+import { RITUAL_PLACES, ritualGrid } from "@/web/stash-prices/ritual-grid";
 import type { StashListing } from "@/web/stash-prices/stash-listings";
 import { fakeFrame, placed } from "./fake-capture";
 import {
@@ -29,6 +30,8 @@ let view: Viewport;
 let settings: DetectorSettings;
 let listings: StashListing[];
 let hasUnread: boolean;
+let usesPicture: boolean;
+let ritualOn: boolean;
 let detector: ReturnType<typeof createStashDetector>;
 
 /** Returns a picture of the game at the size of `view`, with a tab of the layout open. */
@@ -56,16 +59,78 @@ beforeEach(() => {
   };
   listings = ITEMS.map(placed);
   hasUnread = false;
+  usesPicture = false;
+  ritualOn = true;
   detector = createStashDetector({
     settings: () => settings,
     listings: () => listings,
     hasUnread: () => hasUnread,
     viewport: () => view,
+    usesPicture: () => usesPicture,
+    ritualOn: () => ritualOn,
   });
   detector.update();
 });
 
 describe("createStashDetector", () => {
+  it("takes the items of any tab from the picture, without the listings", () => {
+    usesPicture = true;
+    listings = [];
+    expect(detector.show(tab(LAYOUTS[0]))).toBe("tab");
+
+    expect(detector.state).toMatchObject({ open: true, ...LAYOUTS[0] });
+    const byPlace = (items: typeof ITEMS) =>
+      items.map(({ x, y, w, h }) => `${x},${y} ${w}x${h}`).sort();
+    expect(byPlace([...detector.state.items])).toEqual(byPlace(ITEMS));
+  });
+
+  it.each(RITUAL_PLACES)(
+    "takes the items of a Ritual from the picture, and a later tab is a tab again: %o",
+    (place) => {
+      settings.enabled = false;
+      view = { width: 1720, height: 720, dpr: 1 };
+      const { width, height } = view;
+      const ritual = new SyntheticFrame(width, height)
+        .gameWorld()
+        // The two rows under the window's own are no items of it
+        .stash(ritualGrid(view, place), 12, [
+          ...ITEMS,
+          { x: 5, y: 10, w: 1, h: 1 },
+        ]);
+      expect(detector.showRitual(fakeFrame(ritual))).toBe(true);
+      expect(detector.state).toMatchObject({
+        open: true,
+        ritual: true,
+        size: { columns: 12, rows: 10 },
+      });
+      expect(detector.state.grid).toEqual(ritualGrid(view, place));
+      expect(detector.state.items).toHaveLength(2);
+
+      detector.update();
+      expect(detector.state.open).toBe(true);
+      ritualOn = false;
+      detector.update();
+      expect(detector.state.open).toBe(false);
+      settings.enabled = true;
+      usesPicture = true;
+      expect(detector.showRitual(tab(QUAD_TAB))).toBe(false);
+      expect(detector.show(tab(QUAD_TAB))).toBe("tab");
+      expect(detector.state).toMatchObject({
+        ritual: false,
+        size: { columns: 24, rows: 24 },
+      });
+      expect(detector.state.grid).toEqual(stashGrid(view, QUAD_TAB, NONE));
+    },
+  );
+
+  it("shows no marks for a picture without a stash grid, whose items it does not know", () => {
+    usesPicture = true;
+    const { width, height } = view;
+    const world = new SyntheticFrame(width, height).gameWorld();
+    expect(detector.show(fakeFrame(world))).toBe("no-grid");
+    expect(detector.state).toMatchObject({ open: false, items: [] });
+  });
+
   it.each(LAYOUTS)(
     "places the marks on the grid that the picture shows: %o",
     (layout) => {

@@ -34,26 +34,31 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `use-screen-reader.ts`: `useScreenReader()` is the app's one handler of `MAIN->CLIENT::widget-action` with the targets
   in `ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
   the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known,
-  as after a start without an area in the end of the log, it tries both. It reads nothing when no feature can use the frame. `search-rewards` searches every gem.
+  as after a start without an area in the end of the log, it tries both. It reads nothing when no feature can use the frame.
 - It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
   `reading-button`. A change of the area hides both, and a hideout calls `enterHideout()` of the reader.
+- `button`, drawn by `OpenButton.vue` while the game is active, reads the window as the hotkey does, one picture per click: main gives
+  the click to the page only when `allowOnce()` allows it. It shows with `showButton` while a feature can show something in the
+  area and nothing shows yet.
 - Controller buttons start the same reading as the hotkey: [renderer-controller.md](renderer-controller.md).
-- `note` is the text that `ScreenNote.vue` draws at the right edge: the key for the stash for 8 seconds (`NOTE_MS`) after
+- `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for the stash for 8 seconds (`NOTE_MS`) after
   the player enters a hideout, what a press did not find or why it failed, also for 8 seconds, and else the key at a
   Remnant, from the entry into a logbook to `Esc`. `OverlayWindow.vue` counts it in `render-state`.
-- `settings.ts`: `Config.screenReading` holds `key` (F6), `searchKey` (null), `hideStashNote` and `hideRemnantNote`
-  (false). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
-  else F6, or none when the config uses F6 for something else. `ScreenReadingSettings.vue` shows them on the pages of both
-  features.
+- `settings.ts`: `Config.screenReading` holds `key` (F6), `hideStashNote` (true, and false in a config from before 0.23.0), `hideRemnantNote`
+  (false) and `showButton` (true, the `< 57` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
+  else F6, or none when the config uses F6 for something else. `settings-price-overlay.vue` is the
+  page with the hotkey, the button and what else both features share, and `ScreenNoteOption.vue` the note beside
+  the settings of each feature.
 
 ### The input that closes it (`ReadingInput.ts`, `ButtonShield.ts` in `main/src/windowing/`)
 
-- `ReadingInput` handles `OVERLAY->MAIN::reading-shown`: `buttons` (areas of the screen in CSS pixels), `closeOnClick` and
-  `closeOnWheel` (`any`, `ctrl` or `never`), or null. While it is not null and the game is active it sends
-  `close-reading` with `by` `escape` or `mouse`, and `reading-button` for a left click on a button.
-- `buttons` is empty while `SEARCH_ON_CLICK` is off ([expedition-prices.md](expedition-prices.md)).
-- The overlay lets every click through while the game is active. So `ButtonShield` covers each button with a transparent
-  window that cannot take the focus (`focusable: false`): the click does not reach the game, and the game stays active.
+- `ReadingInput` handles `OVERLAY->MAIN::reading-shown`: `buttons` (areas of the screen in CSS pixels, each with an `id`),
+  `closeOnClick` and `closeOnWheel` (`any`, `ctrl` or `never`), or null. While it is not null and the game is active it sends
+  `close-reading` with `by` `escape` or `mouse`, and `reading-button` with the `id` once the left button goes down and up on a button. The list can
+  change before a click arrives, so a place in it would name another item.
+- `buttons` has the button above the experience bar, or those beside the progress bar, or those of the gems ([stash-pricing-mode.md](stash-pricing-mode.md)).
+- The overlay lets every click through while the game is active. So `ButtonShield` covers each button with a nearly transparent
+  window that cannot take the focus (`focusable: false`) and shows the hand cursor: the click does not reach the game, and the game stays active.
   On 2026-12-23 `WindowFromPoint()` returned such a window, and it answered `WM_MOUSEACTIVATE` with
   `MA_NOACTIVATEANDEAT`. Windows makes it at least 38 pixels high, so it can cover a little more than its button.
 
@@ -152,12 +157,12 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 ### The settings (`widget.ts`, `DetectionSettings.vue`)
 
-- `StashPricesWidget` has `captureEnabled` (true, **Find the grid of the tab in the game window**), `quadTab` (false) and
+- `StashPricesWidget` has `captureEnabled` (true, **Detect tab automatically**), `quadTab` (false) and
   `gridCorrection` (`unit` `px`, `left`, `top` and `cell` 0), which the `< 46` and `< 50` steps add
   ([config.md](config.md)).
-- `DetectionSettings.vue` has the hotkey and its note, the capture checkbox and the grid correction: a unit and the left,
+- `DetectionSettings.vue` has the capture checkbox, the quad tab setting while the capture does not find the tab, and the grid correction: a unit and the left,
   top and cell size values, each limited to -1000 to 1000 by `clampCorrection()`, a value that is not a number being 0.
-  Under them, **Grid alignment view** sets `alignmentView`, which draws every cell of the grid over the game.
+  Under them, **Show grid** sets `alignmentView`, which draws every cell of the grid over the game.
 
 ## Invariants
 

@@ -38,7 +38,7 @@ The page reads all it needs from that copy. Reason: a stream that stays open is 
 **3. The game window alone, for the overlay page, on Windows, while the user turned it on.** Main grants the window that
 `desktopCapturer.getSources()` lists under the window title setting, the title `electron-overlay-window` attaches to. It
 grants it only to the main frame of the overlay window's page, and only while stash prices with its
-**Find the grid of the tab** setting, or the Expedition prices, are on (`stashCapture` and `expeditionPrices` of
+**Detect tab automatically** setting, the Ritual prices or the Expedition prices are on (`stashCapture` and `expeditionPrices` of
 `HostConfig`). A window capture shows the window's own content, so the overlay over it is not in the picture.
 
 **4. The picture stays in memory, and only the result leaves.** The page keeps the place and kind of the grid, whether the
@@ -65,6 +65,15 @@ the rules let Kalandra read without a key press, and it names those areas.
 **9. Without a capture, the key shows the marks where the settings place them.** That is on Linux and macOS, and with the
 setting off. Under Wayland a window capture goes through the desktop portal, which shows its own picker, and macOS asks
 for the screen recording permission, and no one has checked either with the game.
+
+**10. A click on the button above the experience bar counts as the key press.** `ReadingInput` in main sees the mouse button go
+down and up on it, and only then `allowOnce()` allows one picture, with the same limit as for a held key. The rules name a
+manual key press and not a click, so this reads them as one deliberate input of the user for one reading. `showButton`
+turns it off. Reason: a player with one hand on the mouse can then use the prices.
+
+**11. With a controller, a press on an item puts the mouse on it and copies it.** The user moves the overlay's own cursor to the
+item, and one press gives one move of the mouse and one copy. Reason: the game copies what is under the mouse, and finding the
+selection of the game would need more pictures. `Cursor.Position` of .NET moves the mouse, and nothing listens to it.
 
 ## Consequences
 

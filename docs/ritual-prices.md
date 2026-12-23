@@ -1,0 +1,31 @@
+---
+title: Ritual prices
+---
+
+Price the items in the **Favours** window of a Ritual before you spend your tribute on them. You click the items you want to know
+about, and Kalandra shows their prices over the window. It works on Windows and is off by default.
+
+## Turn it on
+
+Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Ritual prices** page check
+**Enable Ritual prices (Windows)**. Click **Save**. It works on its own: stash prices and Expedition prices can be off.
+
+## Price an item
+
+1. Open the Favours window, move the mouse away from the items and press `F6`, or click the price tags above the XP bar.
+2. Click **Pricing Mode** above the window. Each item gets a box, and your clicks no longer reach the game.
+3. Click an item, and keep the mouse still for a moment while Kalandra copies it. A warning sign means that the mouse left the
+   item or that the price could not be loaded: click it to try again.
+
+The favours that you cannot afford yet can be priced too. Click the round arrow on an item to price it again. After you reroll the
+favours, press the hotkey twice. Click **Exit Pricing** or press `Esc` to stop, and the cross to hide the prices.
+
+A controller works as in the [stash](/stash-prices#price-items-one-by-one).
+
+Change the hotkey on the [Price overlay](/settings#price-overlay) page. An item below **Trash is worth less than** on the
+[Stash prices](/stash-prices#settings) page shows as trash.
+
+## Limits
+
+- The place of the window comes from 16:9 screenshots. On a wider screen Kalandra may not find it.
+- If no price shows, a message at the right edge says why. In towns and hideouts the hotkey is for the stash.

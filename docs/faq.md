@@ -42,7 +42,7 @@ the other files in it, and what Kalandra does with a `config.json` it cannot rea
 Grinding Gear Games, the developer of Path of Exile 2, does not approve community tools. Kalandra does not read or
 change the game's memory and does not change the game's files. It reads the item text that the game copies to the
 clipboard. With **Allow reading of Client.txt file** on, it also reads the game's log file. With
-[Stash prices](/stash-prices) or [Expedition prices](/expedition-prices) on, on Windows, it takes one picture of the game
+[Stash prices](/stash-prices), [Expedition prices](/expedition-prices) or [Ritual prices](/ritual-prices) on, on Windows, it takes one picture of the game
 window each time you press their hotkey, and keeps none. The
 [rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gear Games allow one reading of the screen per
 key press.
@@ -62,10 +62,10 @@ prices, each check of your tab, every 10 minutes by
 default and at least 5 minutes apart, sends one trade search for your listings without a price, and reads only the
 listings it has not read before, 10 per request. Each item without a price estimate then gets one search and two
 requests for its 20 cheapest listings, at most one item every 15 seconds. The checks stop while the searches from your
-IP address in the last 6 hours reach your **Search budget**, 400 by default of the 600 the trade site allows, and the
+IP address in the last 6 hours reach **Max trade searches per 6 hours**, 400 by default of the 600 the trade site allows, and the
 pricing a few searches earlier. Both wait while the price check window is open or your own searches wait for the rate
 limit.
-[Stash prices](/stash-prices#how-it-uses-the-trade-site) has the details.
+[Stash prices](/stash-prices#how-the-items-are-priced) has the details.
 
 ### Which websites are official?
 

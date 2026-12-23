@@ -1,6 +1,8 @@
 import {
   addControllerButtons,
   addScreenReading,
+  addShowButton,
+  removeSearchKey,
   type ScreenReadingConfig,
   screenReadingDefault,
 } from "./screen-reading/settings";
@@ -157,10 +159,14 @@ export interface Config {
   screenReading: ScreenReadingConfig;
   controller: ControllerConfig;
   showReferral: boolean;
+  /** Whether the user starts each trade search of the stash and Expedition prices with a button. */
+  alternativePricing: boolean;
+  /** Whether the hotkey finds the items of a Ritual, which the user prices one by one. */
+  ritualPrices: boolean;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 55,
+  configVersion: 59,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -236,6 +242,8 @@ export const defaultConfig = (): Config => ({
   screenReading: screenReadingDefault(),
   controller: controllerDefault(),
   showReferral: true,
+  alternativePricing: false,
+  ritualPrices: false,
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -797,6 +805,26 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 55;
   }
 
+  if (config.configVersion < 56) {
+    config.alternativePricing ??= false;
+    config.configVersion = 56;
+  }
+
+  if (config.configVersion < 57) {
+    addShowButton(config);
+    config.configVersion = 57;
+  }
+
+  if (config.configVersion < 58) {
+    removeSearchKey(config);
+    config.configVersion = 58;
+  }
+
+  if (config.configVersion < 59) {
+    config.ritualPrices ??= false;
+    config.configVersion = 59;
+  }
+
   return config as Config;
 }
 
@@ -822,7 +850,9 @@ function getConfigForHost(): HostConfig {
     libraryOutputPath: library.libraryOutputPath,
     initialDelay: priceCheck.initialDelay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
-    stashCapture: stashPrices.enabled && stashPrices.captureEnabled,
+    stashCapture:
+      (stashPrices.enabled && stashPrices.captureEnabled) ||
+      config.ritualPrices,
     expeditionPrices: priceCheck.expeditionPrices,
   };
 }

@@ -1,9 +1,11 @@
 import { createGlobalState } from "@vueuse/core";
 import { watch } from "vue";
 import { AppConfig } from "@/web/Config";
+import { canCapture } from "@/web/screen-reading/can-capture";
 import { useViewport } from "@/web/screen-reading/viewport";
 import { requireWidget } from "@/web/settings/utils";
 import { createStashDetector } from "./stash-detector";
+import { usesPicture } from "./picture-mode";
 import { useStashReader } from "./use-stash-reader";
 import type { StashPricesWidget } from "./widget";
 
@@ -18,6 +20,8 @@ export const useStashDetector = createGlobalState(() => {
     listings: () => reader.state.listings,
     hasUnread: () => (reader.state.total ?? 0) > reader.state.read,
     viewport: () => viewport.value,
+    usesPicture,
+    ritualOn: () => AppConfig().ritualPrices && canCapture(),
   });
   watch(
     () => [
@@ -27,6 +31,7 @@ export const useStashDetector = createGlobalState(() => {
       ...Object.values(widget().gridCorrection),
       reader.state.listings,
       viewport.value,
+      AppConfig().ritualPrices,
     ],
     () => {
       detector.update();
@@ -35,3 +40,8 @@ export const useStashDetector = createGlobalState(() => {
   );
   return detector;
 });
+
+/** Returns whether the items on the screen come from the picture, and get a price when the user clicks them. */
+export function picksItems(): boolean {
+  return useStashDetector().state.ritual || usesPicture();
+}

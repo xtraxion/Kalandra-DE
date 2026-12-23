@@ -8,6 +8,7 @@ import {
   stashGrid,
   type TabLayout,
 } from "@/web/stash-prices/stash-grid";
+import { ritualGrid, type RitualPlace } from "@/web/stash-prices/ritual-grid";
 
 // Crops of the maintainer's stash grid from 2560 x 1440 screenshots, scaled down to a window height of 1125.
 const VIEW = { width: 2000, height: 1125, dpr: 1 };
@@ -51,6 +52,14 @@ export function realFullTab(): GridCapture {
   };
 }
 
+/** Returns the cells of columns 13 to 19 and rows 2 to 11 of a real quad tab at 2560 x 1440, with six items side by side. */
+export function realQuadItems(): { image: PixelImage; grid: Grid } {
+  return {
+    image: readRgbPng("quad-items-1440.png"),
+    grid: { left: -13 * 35, top: -2 * 35, cell: 35 },
+  };
+}
+
 /** Returns a real quad tab of the controller layout outside a folder at 2560 x 1440 with HDR on, which has brighter lines. */
 export function realHdrTab(): GridCapture {
   const view = { width: 2560, height: 1440, dpr: 1 };
@@ -74,6 +83,33 @@ export function realTab(tab: TabLayout): GridCapture {
     image: readRgbPng(`${layoutName}${kind}-${place}-1125.png`),
     gridOf: (layout) => {
       const grid = stashGrid(VIEW, layout, NONE);
+      return {
+        ...grid,
+        left: grid.left - cropLeft,
+        top: grid.top - cropTop,
+      };
+    },
+  };
+}
+
+/**
+ * Returns the left part of the Favours window of a Ritual in a 2000 x 1124 screenshot, and the grid of a place in it.
+ * The game dims each item that the player has too little tribute for, which are all of them in the last one.
+ */
+export function realRitual(shown: "keyboard" | "controller" | "no-tribute"): {
+  image: PixelImage;
+  gridOf: (place: RitualPlace) => Grid;
+} {
+  const [cropLeft, cropTop] = shown === "controller" ? [225, 314] : [312, 270];
+  const file = {
+    "keyboard": "ritual-1124.png",
+    "controller": "controller-ritual-1124.png",
+    "no-tribute": "ritual-no-tribute-1124.png",
+  }[shown];
+  return {
+    image: readRgbPng(file),
+    gridOf: (place) => {
+      const grid = ritualGrid({ width: 2000, height: 1124, dpr: 1 }, place);
       return {
         ...grid,
         left: grid.left - cropLeft,

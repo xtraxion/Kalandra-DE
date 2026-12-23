@@ -175,7 +175,11 @@ export class Shortcuts {
   }
 
   /** Does what a hotkey or controller buttons stand for. `heldModKeys` are the hotkey's keys that stay down. */
-  private run(action: ShortcutAction["action"], heldModKeys: string[]) {
+  private run(
+    action: ShortcutAction["action"],
+    heldModKeys: string[],
+    byController = false,
+  ) {
     if (action.type === "toggle-overlay") {
       this.areaTracker.removeListeners();
       this.overlay.toggleActiveState();
@@ -186,7 +190,7 @@ export class Shortcuts {
       if (!this.onTrigger(action.target)) return;
       this.server.sendEventTo("broadcast", {
         name: "MAIN->CLIENT::widget-action",
-        payload: { target: action.target },
+        payload: { target: action.target, byController },
       });
     } else if (action.type === "stash-search") {
       void stashSearch(action.text, this.clipboard, this.overlay);
@@ -213,16 +217,29 @@ export class Shortcuts {
             this.overlay.assertOverlayActive();
           }
         })
-        .catch((error: unknown) => {
-          if (error instanceof NoItemTextError) return;
-          const message =
-            error instanceof Error ? error.message : String(error);
-          this.logger.write(
-            `error [Shortcuts] Failed to copy the item text: ${message}`,
-          );
-        });
+        .catch(this.logCopyFailure);
     }
   }
+
+  /** Copies the item under the cursor and returns its text, or null, whose reason is in the log. */
+  readonly copyItemText = async (): Promise<string | null> => {
+    try {
+      return await this.clipboard.readItemText(() => {
+        pressKeysToCopyItemText([], this.gameConfig.showModsKey);
+      });
+    } catch (error) {
+      this.logCopyFailure(error);
+      return null;
+    }
+  };
+
+  private readonly logCopyFailure = (error: unknown) => {
+    if (error instanceof NoItemTextError) return;
+    const message = error instanceof Error ? error.message : String(error);
+    this.logger.write(
+      `error [Shortcuts] Failed to copy the item text: ${message}`,
+    );
+  };
 
   /** Runs the action of controller buttons as its hotkey would, and none for buttons that two actions share. */
   private handleControllerPress(buttons: number[]) {
@@ -235,7 +252,7 @@ export class Shortcuts {
     const closesOverlay =
       entry.action.type === "toggle-overlay" && this.overlay.isInteractable;
     if (!this.poeWindow.isActive && !closesOverlay) return;
-    this.run(entry.action, []);
+    this.run(entry.action, [], true);
   }
 
   private unregister() {
