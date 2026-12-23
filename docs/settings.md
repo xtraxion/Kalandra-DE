@@ -153,7 +153,7 @@ Under **Cycle Through All Tips:**, the arrow buttons show each tip in turn.
 The page shows the last 1000 lines of Kalandra's log. Errors appear there, such as a hotkey that Kalandra could not
 register, a game file it did not find, a price file it could not download, or a league list or item list it could
 not load from the trade site. Add the log when you
-[report a problem on GitHub](https://github.com/davidcristian/Kalandra/issues).
+[report a problem on GitHub](https://github.com/xtraxion/Kalandra-DE/issues).
 
 | Label | Default | What it changes |
 | --- | --- | --- |
@@ -162,8 +162,8 @@ not load from the trade site. Add the log when you
 ## About
 
 The page shows the version of Kalandra and two links: **Release notes** opens the
-[releases page](https://github.com/davidcristian/Kalandra/releases), and **Report a bug on GitHub** opens the
-[issues page](https://github.com/davidcristian/Kalandra/issues). Below them is the update status:
+[releases page](https://github.com/xtraxion/Kalandra-DE/releases), and **Report a bug on GitHub** opens the
+[issues page](https://github.com/xtraxion/Kalandra-DE/issues). Below them is the update status:
 
 - "Last checked: never" before the first check, or "You have the latest version" and the time of the last check,
   with **Check now**.

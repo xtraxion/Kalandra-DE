@@ -9,7 +9,7 @@ const { theme } = useData()
 </script>
 
 Download Kalandra only from this page or from the
-[releases page on GitHub](https://github.com/davidcristian/Kalandra/releases). A copy from any other site can
+[releases page on GitHub](https://github.com/xtraxion/Kalandra-DE/releases). A copy from any other site can
 contain malware.
 
 | Download | Updates itself |
@@ -20,7 +20,7 @@ contain malware.
 | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}-universal.dmg`">macOS 13 or later (dmg)</a> | No |
 
 These links download version {{ theme.appVersion }}. If a link returns an error, open the
-[releases page](https://github.com/davidcristian/Kalandra/releases), which lists every published version. The macOS
+[releases page](https://github.com/xtraxion/Kalandra-DE/releases), which lists every published version. The macOS
 file is added after the others, so its link can return an error for some hours after a new version, and version 0.19.1
 has none.
 

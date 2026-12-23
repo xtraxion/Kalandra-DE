@@ -26,7 +26,7 @@ up to 3 times while it runs.
 When the page cannot start, for example because one of its data files is missing, the overlay stays empty and the
 page that **Open in Browser** opens shows a box that starts with **Kalandra cannot start** and names the reason.
 Restart Kalandra. If the box shows again, install the latest version over the current one, which keeps your
-settings. If that does not help, [open an issue](https://github.com/davidcristian/Kalandra/issues) with the text of
+settings. If that does not help, [open an issue](https://github.com/xtraxion/Kalandra-DE/issues) with the text of
 the box.
 
 ### Where is the settings file?
@@ -69,9 +69,9 @@ limit.
 
 ### Which websites are official?
 
-The official site is <https://davidcristian.github.io/Kalandra/> and the official repository is
-<https://github.com/davidcristian/Kalandra>. Download Kalandra only from the [Download](/download) page or the
-[releases page on GitHub](https://github.com/davidcristian/Kalandra/releases). A copy from anywhere else can contain
+The official site is <https://xtraxion.github.io/Kalandra-DE/> and the official repository is
+<https://github.com/xtraxion/Kalandra-DE>. Download Kalandra only from the [Download](/download) page or the
+[releases page on GitHub](https://github.com/xtraxion/Kalandra-DE/releases). A copy from anywhere else can contain
 harmful code.
 
 ### Where do prices come from?
@@ -132,7 +132,7 @@ page. Its **Language** setting must match the game's language. Another game lang
 that language before Kalandra can read its items. A translation of the interface alone is not enough.
 
 The interface text of each language is in
-[`renderer/public/data`](https://github.com/davidcristian/Kalandra/tree/master/renderer/public/data), one
+[`renderer/public/data`](https://github.com/xtraxion/Kalandra-DE/tree/master/renderer/public/data), one
 `app_i18n.json` per language. Text missing from a language shows in English.
 
 ### Why does the price check show another item with the same name?
