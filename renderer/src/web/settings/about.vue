@@ -7,13 +7,13 @@
       <div class="flex gap-2">
         <a
           class="border-b"
-          href="https://github.com/davidcristian/Kalandra/releases"
+          href="https://github.com/xtraxion/Kalandra-DE/releases"
           target="_blank"
           >{{ t("app.release_notes") }}</a
         >
         <a
           class="border-b"
-          href="https://github.com/davidcristian/Kalandra/issues"
+          href="https://github.com/xtraxion/Kalandra-DE/issues"
           target="_blank"
           >{{ t("app.report_bug") }}</a
         >
@@ -73,7 +73,7 @@ function checkForUpdates() {
 }
 
 function openDownloadPage() {
-  window.open("https://github.com/davidcristian/Kalandra/releases");
+  window.open("https://github.com/xtraxion/Kalandra-DE/releases");
 }
 
 function quitAndInstall() {
