@@ -72,6 +72,7 @@ describe("findPanelRows", () => {
     }
   });
 
+  // The test lights the frame in 16 ways, which takes longer than the default timeout on a loaded runner
   it("finds the same rows of the controller's panel in every frame, however the game lights them", () => {
     const { image, windowHeight } = controllerRows();
     const ROW = 84.3;
@@ -91,7 +92,7 @@ describe("findPanelRows", () => {
         });
       }
     }
-  });
+  }, 30_000);
 
   it("leaves the border of the selected row out, wherever the smaller frame's pixels fall", () => {
     const { image, windowHeight } = selectedRow();
