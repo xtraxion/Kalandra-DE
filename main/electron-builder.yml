@@ -1,5 +1,7 @@
 publish:
-  - "github"
+  - provider: github
+    owner: xtraxion
+    repo: Kalandra-DE
 appId: "io.github.davidcristian.kalandra"
 productName: "Kalandra"
 npmRebuild: false
