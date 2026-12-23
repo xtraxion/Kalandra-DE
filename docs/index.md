@@ -13,7 +13,7 @@ Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-
 
 ## Highlights
 
-- [Suggested price](/suggested-price): a price check suggests a price, a range and how reliable they are for any
+- [Estimated value](/suggested-price): a price check estimates the value, a range and how reliable they are for any
   item, rares included, from the listings it already got. On by default.
 - [Stash prices](/stash-prices): put your loot into one public stash tab, and Kalandra prices every item in it in the
   background and marks each one over the stash with its price, or as trash, when you open the tab in the game.
@@ -28,8 +28,8 @@ Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-
 4. [FAQ](/faq) and [Common issues](/issues): what to try when something does not work.
 
 Download Kalandra only from the [Download](/download) page or the
-[GitHub releases](https://github.com/davidcristian/Kalandra/releases). To report a bug or ask a question, open an
-issue on [GitHub](https://github.com/davidcristian/Kalandra/issues).
+[GitHub releases](https://github.com/xtraxion/Kalandra-DE/releases). To report a bug or ask a question, open an
+issue on [GitHub](https://github.com/xtraxion/Kalandra-DE/issues).
 
 ## All pages
 
@@ -45,7 +45,7 @@ issue on [GitHub](https://github.com/davidcristian/Kalandra/issues).
 
 - [Price check](/price-check): the price check window, its filters and trade search, and where its price estimates come
   from.
-- [Suggested price](/suggested-price): an experimental price, range and reliability worked out from the trade
+- [Estimated value](/suggested-price): an experimental price, range and reliability worked out from the trade
   listings of a price check.
 - [Item info](/item-info): a summary of an item, such as weapon DPS, with buttons that open it on the wiki, PoEDB or
   Craft of Exile.
@@ -56,9 +56,9 @@ issue on [GitHub](https://github.com/davidcristian/Kalandra/issues).
 
 - [Widgets](/widgets): the main button bar of the overlay, and how to move, edit, hide and delete widgets.
 - [Stash search](/stash-search): saved search texts that Kalandra types into the game's search box.
-- [Expedition prices](/expedition-prices): shows a price beside each reward of an Expedition stone.
+- [Expedition prices](/expedition-prices): shows a price beside each reward of an Expedition Remnant.
 - [Stash prices](/stash-prices): reads a public stash tab of yours in the background, prices its items without a
-  price, and marks them over the stash in the game.
+  price, and marks them over the stash in the game when you press a hotkey.
 - [XP tracker](/xp-tracker): a widget that shows your level, your experience multiplier in the current area and how
   far you are from the level penalty.
 - [Extra widgets](/extra-widgets): the Image strip, Stopwatch, Notepad and Item search widgets.

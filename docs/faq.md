@@ -26,7 +26,7 @@ up to 3 times while it runs.
 When the page cannot start, for example because one of its data files is missing, the overlay stays empty and the
 page that **Open in Browser** opens shows a box that starts with **Kalandra cannot start** and names the reason.
 Restart Kalandra. If the box shows again, install the latest version over the current one, which keeps your
-settings. If that does not help, [open an issue](https://github.com/davidcristian/Kalandra/issues) with the text of
+settings. If that does not help, [open an issue](https://github.com/xtraxion/Kalandra-DE/issues) with the text of
 the box.
 
 ### Where is the settings file?
@@ -42,8 +42,10 @@ the other files in it, and what Kalandra does with a `config.json` it cannot rea
 Grinding Gear Games, the developer of Path of Exile 2, does not approve community tools. Kalandra does not read or
 change the game's memory and does not change the game's files. It reads the item text that the game copies to the
 clipboard. With **Allow reading of Client.txt file** on, it also reads the game's log file. With
-[Stash prices](/stash-prices) on, on Windows, it captures the game window to see when the stash shows your tab, and
-with [Expedition prices](/expedition-prices) on, to read the rewards of an Expedition stone. It keeps no capture.
+[Stash prices](/stash-prices) or [Expedition prices](/expedition-prices) on, on Windows, it takes one picture of the game
+window each time you press their hotkey, and keeps none. The
+[rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gear Games allow one reading of the screen per
+key press.
 
 Kalandra sends key presses to the game only after you press a key, click or turn the mouse wheel. For example, it
 presses `Ctrl + Alt + C` to copy an item when you press the price check hotkey, and an arrow key for each mouse wheel
@@ -67,9 +69,9 @@ limit.
 
 ### Which websites are official?
 
-The official site is <https://davidcristian.github.io/Kalandra/> and the official repository is
-<https://github.com/davidcristian/Kalandra>. Download Kalandra only from the [Download](/download) page or the
-[releases page on GitHub](https://github.com/davidcristian/Kalandra/releases). A copy from anywhere else can contain
+The official site is <https://xtraxion.github.io/Kalandra-DE/> and the official repository is
+<https://github.com/xtraxion/Kalandra-DE>. Download Kalandra only from the [Download](/download) page or the
+[releases page on GitHub](https://github.com/xtraxion/Kalandra-DE/releases). A copy from anywhere else can contain
 harmful code.
 
 ### Where do prices come from?
@@ -130,7 +132,7 @@ page. Its **Language** setting must match the game's language. Another game lang
 that language before Kalandra can read its items. A translation of the interface alone is not enough.
 
 The interface text of each language is in
-[`renderer/public/data`](https://github.com/davidcristian/Kalandra/tree/master/renderer/public/data), one
+[`renderer/public/data`](https://github.com/xtraxion/Kalandra-DE/tree/master/renderer/public/data), one
 `app_i18n.json` per language. Text missing from a language shows in English.
 
 ### Why does the price check show another item with the same name?

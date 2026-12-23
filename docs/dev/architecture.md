@@ -53,8 +53,8 @@ config and the game data move through them, the CI workflows, and where each par
   serves the price files. The app never calls poe.ninja's API and only links to its pages
   ([ADR-0006](adr/ADR-0006-own-price-service.md)).
 - **priceService** (`priceService/`) is a Python service, standard library only, that runs on a server outside the
-  app. Once an hour it builds one price file per league from poe.ninja's API and serves the files at
-  `kalandra.ashoal.com/prices/`. See [modules/price-service.md](modules/price-service.md) and
+  app. Once an hour it builds one price file per league from poe.ninja's API, serves the files at
+  `kalandra.ashoal.com/prices/` and keeps a copy of each. See [modules/price-service.md](modules/price-service.md) and
   [runbooks/price-service-deploy.md](runbooks/price-service-deploy.md).
 - **dataParser** (`dataParser/`) is a Python tool the maintainer runs when a game patch changes item text or stats.
   It builds `stats.ndjson`, `items.ndjson` and `client_strings.js` for each language. Its output is committed under
@@ -136,12 +136,12 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
 ## Stash prices, without a key press
 
 1. With stash prices on, `renderer/src/web/stash-prices/` reads the account's listings without a
-   price in the named public tab once per interval, and prices each from the price file or with one trade search, after
+   price in the named public tab when the player enters a hideout, and prices each from the price file or with one trade search, after
    the user's own requests and within a search budget ([ADR-0012](adr/ADR-0012-background-trade-searches.md)).
-2. On Windows, main lets the overlay page capture the game window alone (`GameCapture`), and the page compares 4 pixels
-   of each stash cell with the listings' places, 10 times a second, to see when the stash shows the tab; Linux and macOS
-   use a hotkey ([ADR-0013](adr/ADR-0013-game-capture.md), [modules/stash-detection.md](modules/stash-detection.md)).
-3. While the tab is open, `OverlayWindow.vue` draws a layer that is not a widget and takes no click, with a mark on each
+2. When the user presses a hotkey, main grants the overlay page one picture of the game window on Windows (`GameCapture`),
+   and the page compares 4 pixels of each stash cell with the listings' places, to show the marks only over that tab
+   ([ADR-0013](adr/ADR-0013-game-capture.md), [modules/stash-detection.md](modules/stash-detection.md)).
+3. Until the user hides them, `OverlayWindow.vue` draws a layer that is not a widget and takes no click, with a mark on each
    item and a progress bar, and counts it in `render-state` so main keeps the window shown over the active game
    ([modules/renderer-stash-prices.md](modules/renderer-stash-prices.md)).
 

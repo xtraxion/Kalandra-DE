@@ -68,7 +68,7 @@ export interface PriceCheckWidget extends Widget {
   rememberListingType: boolean;
   initialDelay: number;
   suggestedPrice: boolean;
-  /** Whether Kalandra captures the game window to price the rewards of an Expedition stone. */
+  /** Whether Kalandra reads the game window at a key press to price the rewards of an Expedition Remnant. */
   expeditionPrices: boolean;
   savedAugments: SavedAugments;
 }
@@ -77,6 +77,9 @@ export interface StopwatchWidget extends Widget {
   anchor: Anchor;
   toggleKey: string | null;
   resetKey: string | null;
+  /** The controller buttons of the two hotkeys, by their numbers in the Gamepad API. */
+  toggleButtons?: number[];
+  resetButtons?: number[];
 }
 
 export interface ImageStripWidget extends Widget {

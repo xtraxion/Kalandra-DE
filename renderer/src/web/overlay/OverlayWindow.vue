@@ -11,6 +11,7 @@
     ></div>
     <stash-highlights v-if="stashHighlights" />
     <expedition-prices v-if="expeditionPrices" />
+    <screen-note v-if="screenNote" />
     <template v-for="widget of widgets" :key="widget.wmId">
       <component
         v-show="isVisible(widget.wmId)"
@@ -70,6 +71,9 @@ import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
 import ExpeditionPrices from "@/web/expedition-prices/ExpeditionPrices.vue";
 import { useExpeditionPrices } from "@/web/expedition-prices/use-expedition-prices";
+import ScreenNote from "@/web/screen-reading/ScreenNote.vue";
+import { useScreenReader } from "@/web/screen-reading/use-screen-reader";
+import { startControllerActions } from "@/web/controller/controller-actions";
 import StashHighlights from "@/web/stash-prices/StashHighlights.vue";
 import { useStashHighlights } from "@/web/stash-prices/use-stash-highlights";
 import { usePoeninja } from "@/web/background/Prices";
@@ -82,6 +86,7 @@ export default defineComponent({
   components: {
     ExpeditionPrices,
     LoadingAnimation,
+    ScreenNote,
     StashHighlights,
   },
   setup() {
@@ -149,6 +154,8 @@ export default defineComponent({
     Host.onEvent("MAIN->OVERLAY::visibility", (e) => {
       hideUI.value = !e.isVisible;
     });
+
+    startControllerActions();
 
     Host.onEvent("MAIN->CLIENT::game-log", (e) => {
       handleLines(e.lines);
@@ -270,12 +277,16 @@ export default defineComponent({
       () => pricedRows.value.length > 0 && !hideUI.value,
     );
 
+    const { note } = useScreenReader();
+    const screenNote = computed(() => note.value !== null && !hideUI.value);
+
     const isOverlayVisible = computed(() => {
       if (!Host.isElectron) return true;
       if (active.value) return true;
       if (showEditingNotification.value) return true;
       if (AppConfig().logKeys) return true;
       if (stashHighlights.value || expeditionPrices.value) return true;
+      if (screenNote.value) return true;
 
       return visibilityState.value.some((w) => w.isVisible);
     });
@@ -407,6 +418,7 @@ export default defineComponent({
       registry,
       stashHighlights,
       expeditionPrices,
+      screenNote,
     };
   },
 });

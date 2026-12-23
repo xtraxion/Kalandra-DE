@@ -139,10 +139,10 @@ General, sets another path), and uses Alt when the file does not set it
   filters and the trade results. For an item the price file lists, such as a currency or a unique,
   it also shows the estimate from `https://kalandra.ashoal.com/prices/<league>.json`. How the
   league id becomes that file name is in [price-service.md](../modules/price-service.md#the-files).
-  The file's categories are in `renderer/public/data/namespaceMap.json`. With "Show a suggested
-  price (experimental)" on in Settings, Price check, as it is by default, a normal, magic or
+  The file's categories are in `renderer/public/data/namespaceMap.json`. With "Show an estimated
+  value (experimental)" on in Settings, Price check, as it is by default, a normal, magic or
   rare item searches at once, a rare with its valuable stats such as crit ticked, and the
-  line "Suggested price:" over the listings shows a price, a range and a reliability, or "too few
+  line "Estimated value:" over the listings shows a price, a range and a reliability, or "too few
   listings" ([suggested-price.md](../../suggested-price.md)). Keep Ctrl held and move
   the cursor into the window: it takes focus, and Ctrl can be released. Release Ctrl and move the
   cursor away from the item instead: the window closes (`main/src/windowing/WidgetAreaTracker.ts`).
@@ -225,24 +225,23 @@ General, sets another path), and uses Alt when the file does not set it
 
 ## 8. Stash prices
 
-- **Setting:** **Account name** and **Price a stash tab in the background** on the Price check page. On the Stash prices
-  page, **Find the open tab in the game window (Windows)** and a key in **Hotkey that marks the tab open or closed**.
-  Save. A public premium stash tab named `kalandra` holds items without a price
-  ([stash-prices.md](../../stash-prices.md)).
-- **Press and see:** the steps of [host task 021](../host/tasks/021-stash-detection.md#steps): reading the tab,
-  pricing, the capture, the hotkey, the marks and the bar, clicks on a mark, the window shown over the active game, the
-  grid alignment view and a paused capture. Read the widget with the overlay key: it shows only while the overlay is
-  active, and its `Stash tab` line then names the last capture's percentages.
+- **Setting:** **Account name** and **Price a stash tab in the background** on the Price check page, and **Allow reading of
+  Client.txt file** on the General page. On the Stash prices page, a key in **Read the game window**, and
+  **Find the grid of the tab in the game window (Windows)**. Save. A public premium stash tab named `kalandra` holds items
+  without a price ([stash-prices.md](../../stash-prices.md)).
+- **Press and see:** the steps of [host task 021](../host/tasks/021-stash-detection.md#steps): the note, reading the tab,
+  pricing, the hotkey, the marks and the bar, clicks on a mark, the window shown over the active game, and the grid
+  alignment view. Read the widget with the overlay key: it shows only while the overlay is active.
 - **Logs:** `info [GameCapture] Captures the window "<title>"` once, or the `warn [GameCapture] Denied a capture` line and
-  `warn [renderer] Stash detection cannot capture the game window: <message>`. A failed check of the tab or pricing
-  search writes `warn [renderer] [stash-prices] The stash tab check failed: <message>` or
+  `warn [renderer] Cannot read the game window: <message>`. A failed check of the tab or pricing search writes
+  `warn [renderer] [stash-prices] The stash tab check failed: <message>` or
   `warn [renderer] [stash-prices] Pricing a listing failed: <message>`, once for each new message.
 
 ## 9. Expedition prices
 
-- **Setting:** **Price the rewards of Expedition stones (Windows)** on the Price check page. Save.
+- **Setting:** **Price the rewards of Expedition Remnants (Windows)** on the Price check page. Save.
 - **Press and see:** the steps of [host task 022](../host/tasks/022-expedition-prices.md#steps).
-- **Logs:** `warn [renderer] Expedition prices stopped for 30 seconds: <message>`, and `error [TextReader]` lines.
+- **Logs:** `warn [renderer] Cannot read the game window: <message>`, and `error [TextReader]` lines.
 
 ## After the check
 

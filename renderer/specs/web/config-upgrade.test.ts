@@ -568,7 +568,7 @@ describe("upgradeConfig", () => {
     expect(upgrade(config)).toEqual(expected);
   });
 
-  it("turns on the suggested price of every price check widget in a version 43 config", () => {
+  it("turns on the estimated value of every price check widget in a version 43 config", () => {
     const expected = asSaved(actual.defaultConfig());
     expected.widgets.push({ ...priceCheckOf(expected), wmId: 900 });
     const config = asSaved(expected);
@@ -630,27 +630,25 @@ describe("upgradeConfig", () => {
     });
   });
 
-  it("adds the capture, the hotkey and the grid correction to the stash prices widget of a version 45 config", () => {
+  it("adds the capture and the grid correction to the stash prices widget of a version 45 config", () => {
     const expected = asSaved(actual.defaultConfig());
     const config = asSaved(expected);
     config.configVersion = 45;
-    for (const key of ["captureEnabled", "toggleKey", "gridCorrection"]) {
+    for (const key of ["captureEnabled", "gridCorrection"]) {
       Reflect.deleteProperty(stashPricesOf(config), key);
     }
 
     expect(upgrade(config)).toEqual(expected);
     expect(stashPricesOf(expected)).toMatchObject({
       captureEnabled: true,
-      toggleKey: null,
       gridCorrection: { unit: "px", left: 0, top: 0, cell: 0 },
     });
   });
 
-  it("keeps the capture, the hotkey and the grid correction a version 45 config has", () => {
+  it("keeps the capture and the grid correction a version 45 config has", () => {
     const expected = asSaved(actual.defaultConfig());
     Object.assign(stashPricesOf(expected), {
       captureEnabled: false,
-      toggleKey: "Alt + S",
       gridCorrection: { unit: "%", left: 0.5, top: -1, cell: 0.1 },
     });
     const config = asSaved(expected);
@@ -712,6 +710,117 @@ describe("upgradeConfig", () => {
     config.configVersion = 49;
 
     expect(upgrade(config)).toEqual(expected);
+  });
+
+  it.each<[string, (config: Config) => void, string | null]>([
+    ["F6 without a key", () => {}, "F6"],
+    [
+      "the key of the stash marks",
+      (config) => {
+        Object.assign(stashPricesOf(config), { toggleKey: "Alt + S" });
+      },
+      "Alt + S",
+    ],
+    [
+      "no key when a command has F6",
+      (config) => {
+        config.commands[0].hotkey = "F6";
+      },
+      null,
+    ],
+    [
+      "F6 beside a key that only contains it",
+      (config) => {
+        config.commands[0].hotkey = "Ctrl + F6";
+      },
+      "F6",
+    ],
+  ])(
+    "gives a version 50 config the hotkey that reads the screen: %s",
+    (_, change, key) => {
+      const config = asSaved(actual.defaultConfig());
+      config.configVersion = 50;
+      Reflect.deleteProperty(config, "screenReading");
+      Object.assign(stashPricesOf(config), { toggleKey: null });
+      change(config);
+
+      const upgraded = upgrade(config);
+
+      expect(upgraded.screenReading).toEqual({
+        key,
+        searchKey: null,
+        hideStashNote: false,
+        hideRemnantNote: false,
+      });
+      expect(stashPricesOf(upgraded)).not.toHaveProperty("toggleKey");
+    },
+  );
+
+  it.each([
+    ["none", [], { enabled: false, bindings: { overlay: [10, 11] } }],
+    [
+      "some",
+      [5],
+      { enabled: true, bindings: { "read-screen": [5], "overlay": [10, 11] } },
+    ],
+  ])(
+    "moves the controller buttons of a version 53 config with %s",
+    (_, controllerButtons, controller) => {
+      const config = asSaved(actual.defaultConfig());
+      const { screenReading } = asSaved(config);
+      config.configVersion = 53;
+      Object.assign(config.screenReading, { controllerButtons });
+      Reflect.deleteProperty(config, "controller");
+
+      const upgraded = upgrade(config);
+
+      expect(upgraded.controller).toEqual(controller);
+      expect(upgraded.screenReading).toEqual(screenReading);
+    },
+  );
+
+  it.each([
+    [{ "price-check": [10] }, { "price-check": [10], "overlay": [10, 11] }],
+    [{ overlay: [] }, { overlay: [10, 11] }],
+    [{ overlay: [8] }, { overlay: [8] }],
+    [{ "read-screen": [10, 11] }, { "read-screen": [10, 11] }],
+  ])("upgrades the buttons %o of a version 54 config to %o", (saved, now) => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 54;
+    Object.assign(config, { controller: { enabled: true, bindings: saved } });
+
+    expect(upgrade(config).controller).toEqual({
+      enabled: true,
+      bindings: now,
+    });
+  });
+
+  it("gives a version 51 config only the buttons of the overlay, and keeps its other settings", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 51;
+    Object.assign(config.screenReading, { key: "F9", hideStashNote: true });
+    Reflect.deleteProperty(config, "controller");
+
+    const upgraded = upgrade(config);
+
+    expect(upgraded.controller).toEqual({
+      enabled: false,
+      bindings: { overlay: [10, 11] },
+    });
+    expect(upgraded.screenReading).toEqual({
+      key: "F9",
+      searchKey: null,
+      hideStashNote: true,
+      hideRemnantNote: false,
+    });
+  });
+
+  it("shows the referral code to a version 52 config", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 52;
+    Reflect.deleteProperty(config, "showReferral");
+
+    expect(upgrade(config).showReferral).toBe(true);
   });
 
   it("keeps the stash prices widget of a version 44 config and adds no second one", () => {

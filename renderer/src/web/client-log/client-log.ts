@@ -8,9 +8,19 @@ import { ClientLogInfoType, parseClientLogText } from "./client-log-parser";
 const LogRegex =
   /^(?<datetime>\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}) (?<millis>\d+) (?<source>[a-f0-9]+) \[\S+ \S+ \S+\] (?<text>.*)$/;
 
+/** Returns whether a `Client.txt` area id, in lowercase, is a hideout. A map to claim one, such as `maphideoutshrine_claimable`, is not. */
+export function isHideout(area: string): boolean {
+  return area.includes("hideout") && !area.startsWith("map");
+}
+
 /** Returns whether a `Client.txt` area id, in lowercase, is a town or a hideout, the areas with a stash. */
 export function isTownOrHideout(area: string): boolean {
-  return area.includes("town") || area.includes("hideout");
+  return area.includes("town") || isHideout(area);
+}
+
+/** Returns whether a `Client.txt` area id, in lowercase, is the area that an Expedition logbook opens. */
+export function isLogbook(area: string): boolean {
+  return area.startsWith("expeditionlogbook");
 }
 
 /** Builds a client log state; the app shares one through `useClientLog()`. */
@@ -103,6 +113,18 @@ export function createClientLog() {
     }
   }
 
+  /** Takes the area from a line written before the log was followed, unless a newer line named one. */
+  function handleLastArea(line: string) {
+    const groups = line.match(LogRegex)?.groups;
+    if (!groups || area.value !== null) return;
+    const data = parseClientLogText(
+      groups.text,
+      groups.datetime,
+      Number.parseInt(groups.millis, 10),
+    );
+    if (data.type === ClientLogInfoType.LoadZone) updateRefsFromData(data);
+  }
+
   function setPlayerLevel(level: number | "") {
     if (level === "") {
       return;
@@ -113,6 +135,7 @@ export function createClientLog() {
   return {
     handleLine,
     handleLines,
+    handleLastArea,
     playerLevel: readonly(playerLevel),
     areaLevel: readonly(areaLevel),
     area: readonly(area),

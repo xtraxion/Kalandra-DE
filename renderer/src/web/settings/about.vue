@@ -1,19 +1,19 @@
 <template>
   <div class="p-2 flex flex-col h-full items-center">
     <div class="flex flex-col items-center p-2 mb-4">
-      <img class="w-12 h-12" src="/images/jeweler.png" />
+      <img class="w-12 h-12" src="/images/kalandra.png" />
       <p class="text-base">Kalandra</p>
       <p class="">{{ t("app.version", [version]) }}</p>
       <div class="flex gap-2">
         <a
           class="border-b"
-          href="https://github.com/davidcristian/Kalandra/releases"
+          href="https://github.com/xtraxion/Kalandra-DE/releases"
           target="_blank"
           >{{ t("app.release_notes") }}</a
         >
         <a
           class="border-b"
-          href="https://github.com/davidcristian/Kalandra/issues"
+          href="https://github.com/xtraxion/Kalandra-DE/issues"
           target="_blank"
           >{{ t("app.report_bug") }}</a
         >
@@ -28,6 +28,9 @@
         {{ info.actionText }}
       </button>
     </div>
+    <ui-checkbox class="mt-4" v-model="showReferral">{{
+      t("referral.show")
+    }}</ui-checkbox>
     <div class="text-center mt-auto py-8">
       <ul class="flex gap-4">
         <li>
@@ -54,10 +57,13 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, computed } from "vue";
+import { defineComponent, computed, PropType } from "vue";
 import { useI18n } from "vue-i18n";
 import { Host } from "@/web/background/IPC";
 import { DateTime } from "luxon";
+import type { Config } from "@/web/Config";
+import UiCheckbox from "@/web/ui/UiCheckbox.vue";
+import { configModelValue } from "./utils";
 
 function checkForUpdates() {
   Host.sendEvent({
@@ -67,7 +73,7 @@ function checkForUpdates() {
 }
 
 function openDownloadPage() {
-  window.open("https://github.com/davidcristian/Kalandra/releases");
+  window.open("https://github.com/xtraxion/Kalandra-DE/releases");
 }
 
 function quitAndInstall() {
@@ -83,8 +89,15 @@ function fmtTime(millis: number) {
 
 export default defineComponent({
   name: "settings.about",
+  components: { UiCheckbox },
   inheritAttrs: false,
-  setup() {
+  props: {
+    config: {
+      type: Object as PropType<Config>,
+      required: true,
+    },
+  },
+  setup(props) {
     const { t } = useI18n();
 
     const info = computed(() => {
@@ -141,6 +154,7 @@ export default defineComponent({
     return {
       t,
       info,
+      showReferral: configModelValue(() => props.config, "showReferral"),
       version: Host.version,
     };
   },
