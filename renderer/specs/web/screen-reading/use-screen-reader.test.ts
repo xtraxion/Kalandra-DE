@@ -352,6 +352,13 @@ describe("the hotkey that reads the game window", () => {
     expect(rows.value).toHaveLength(5);
   });
 
+  it("reads the Expedition panel when the app language is German", async () => {
+    await start({ config: { language: "de" } });
+    await enter("MapWharf");
+    await press(PANEL);
+    expect(game.readings).toBe(1);
+  });
+
   it.each<[string, Setup, string]>([
     [
       "both features are off",
@@ -365,8 +372,8 @@ describe("the hotkey that reads the game window", () => {
       "G_Endgame_Town",
     ],
     [
-      "the language is not English in a map",
-      { config: { language: "de" } },
+      "the language has no text recognition in a map",
+      { config: { language: "ru" } },
       "MapWharf",
     ],
     [

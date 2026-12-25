@@ -1,6 +1,6 @@
 # ![Mirror of Kalandra](./renderer/public/icon.png) Kalandra
 
-[![GitHub Downloads (specific asset, latest release)](https://img.shields.io/github/downloads/xtraxion/Kalandra-DE/latest/Kalandra-Setup-0.25.1.exe?style=plastic)](https://tooomm.github.io/github-release-stats/?username=xtraxion&repository=Kalandra-DE)
+[![GitHub Downloads (specific asset, latest release)](https://img.shields.io/github/downloads/xtraxion/Kalandra-DE/latest/Kalandra-Setup-0.25.2.exe?style=plastic)](https://tooomm.github.io/github-release-stats/?username=xtraxion&repository=Kalandra-DE)
 [![GitHub Tag](https://img.shields.io/github/v/tag/xtraxion/Kalandra-DE?style=plastic&label=latest%20version)](https://github.com/xtraxion/Kalandra-DE/releases/latest)
 [![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/xtraxion/Kalandra-DE/latest/master?style=plastic)](https://github.com/xtraxion/Kalandra-DE/commits/master/)
 [![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-3b82f6)](LICENSE)

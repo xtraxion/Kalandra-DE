@@ -6,6 +6,7 @@ import {
   type ReadingButton,
   type ShownReading,
 } from "@ipc/screen-reading";
+import { readsExpeditionPanel } from "@ipc/text-reading";
 import { AppConfig } from "@/web/Config";
 import { boundButtons } from "@/web/controller/bindings";
 import { Host } from "@/web/background/IPC";
@@ -79,7 +80,7 @@ export const useScreenReader = createGlobalState(() => {
     requireWidget<PriceCheckWidget>("price-check", AppConfig())
       .expeditionPrices &&
     canCapture() &&
-    AppConfig().language === "en";
+    readsExpeditionPanel(AppConfig().language);
   // The last area stays in `area` after the user turns the log off, so it counts only while the log is read
   const knownArea = () => (AppConfig().readClientLog ? area.value : null);
 

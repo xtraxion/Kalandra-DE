@@ -29,8 +29,11 @@ export function rewardQuery(
 ): DbQuery | null {
   const found = findRewardName(index, reward);
   if (!found) return null;
-  const item = ITEM_BY_TRANSLATED(found.namespace, found.name)?.[0];
-  if (!item) return null;
+  const [item, ...others] =
+    ITEM_BY_TRANSLATED(found.namespace, found.name) ?? [];
+  if (!item || others.some((other) => other.refName !== item.refName)) {
+    return null;
+  }
   if (item.unique) {
     return {
       ns: found.namespace,

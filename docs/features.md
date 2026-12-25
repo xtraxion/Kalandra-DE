@@ -55,7 +55,7 @@ Details: [Map check](/map-check).
 ## Expedition prices
 
 Shows a price beside each reward of an Expedition Remnant when you press a hotkey. On Windows, with
-the game in English. It is off until you turn it on in Settings, Expedition prices.
+the game in English or German. It is off until you turn it on in Settings, Expedition prices.
 
 Details: [Expedition prices](/expedition-prices).
 

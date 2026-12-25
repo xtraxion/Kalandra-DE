@@ -56,10 +56,12 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 ## Main (`main/src/windowing/`)
 
 - `TextReader` answers `read-text` on Windows while the setting is on, one image at a time. It starts
-  PowerShell with the setting and stops it with the setting, and starts another after a failure.
+  PowerShell with the setting and stops it with the setting, and starts another after a failure. It starts another when
+  the app language changes, since the script names the recognizer of that language.
 - `line-program.ts`: `startLineProgram()` runs a program that writes one line for each line it is given.
-- `text-script.ts` is the PowerShell script. It asks Windows for the English recognizer, or else the one of the user's
-  languages, and writes a line of JSON for each image. It has no double quote, which the Windows command line would need escaped.
+- `text-script.ts` is the PowerShell script. `textScript(language)` asks Windows for the recognizer of the app language
+  (`ipc/text-reading.ts` names its tag), or else the one of the user's languages, and writes a line of JSON for each
+  image. It has no double quote, which the Windows command line would need escaped.
 
 ## Invariants
 

@@ -1,8 +1,12 @@
+import { ocrLanguage } from "../../../ipc/text-reading";
+
 /**
  * The Windows PowerShell script that reads the text of PNG images. For each line of its input, an image in base64,
  * it writes a line with a `TextReading` as JSON, and it ends when its input closes. It has no double quote, since Windows would need it escaped on the command line.
  */
-export const TEXT_SCRIPT = `
+export function textScript(language: string): string {
+  const tag = ocrLanguage(language);
+  return `
 $ErrorActionPreference = 'Stop'
 $failure = $null
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
@@ -20,8 +24,8 @@ try {
     $task.Wait()
     $task.Result
   }
-  $english = New-Object Windows.Globalization.Language 'en-US'
-  $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($english)
+  $game = New-Object Windows.Globalization.Language '${tag}'
+  $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($game)
   if ($null -eq $engine) { $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages() }
   if ($null -eq $engine) { throw 'Windows has no language with text recognition installed' }
 } catch {
@@ -50,3 +54,4 @@ while ($null -ne ($image = [Console]::In.ReadLine())) {
   [Console]::Out.WriteLine((ConvertTo-Json -Compress $reading))
 }
 `;
+}

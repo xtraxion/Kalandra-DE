@@ -10,7 +10,7 @@ import {
   ProgramTimeout,
   startLineProgram,
 } from "../src/windowing/line-program";
-import { TEXT_SCRIPT } from "../src/windowing/text-script";
+import { textScript } from "../src/windowing/text-script";
 import { FakeServer } from "./fake-server";
 
 const PLATFORM = process.platform;
@@ -32,15 +32,18 @@ class FakeLogger {
 /** Stands in for PowerShell: keeps each input, and writes `output`, or ends with `failure`. */
 class FakePowerShell {
   readonly inputs: string[] = [];
+  /** The script of every program that started. */
+  readonly scripts: string[] = [];
   output = JSON.stringify({ lines: [LINE] });
   failure: Error | null = null;
   started = 0;
   /** The programs that run now. */
   running = 0;
 
-  start = (): LineProgram => {
+  start = (_program: string, args: readonly string[]): LineProgram => {
     this.started++;
     this.running++;
+    this.scripts.push(args[args.length - 1]);
     let ended = false;
     const stop = () => {
       if (!ended) this.running--;
@@ -70,7 +73,7 @@ function createReader() {
   const logger = new FakeLogger();
   const shell = new FakePowerShell();
   const reader = new TextReader(server, logger, shell.start);
-  reader.update(true);
+  reader.update(true, "en");
   const answers = () =>
     server.sent.flatMap((event) =>
       event.name === "MAIN->OVERLAY::text-read" ? [event.payload] : [],
@@ -110,18 +113,30 @@ describe("TextReader", () => {
     expect(shell).toMatchObject({ started: 1, running: 1 });
 
     await ask(1);
-    reader.update(true);
+    reader.update(true, "en");
     await ask(2);
     expect(shell).toMatchObject({ started: 1, running: 1 });
 
-    reader.update(false);
+    reader.update(false, "en");
     expect(shell).toMatchObject({ started: 1, running: 0 });
+  });
+
+  it("reads in the language of the app, and starts again when it changes", async () => {
+    const { reader, shell, ask } = createReader();
+    expect(shell.scripts[0]).toContain("'en-US'");
+
+    reader.update(true, "de");
+    expect(shell).toMatchObject({ started: 2, running: 1 });
+    expect(shell.scripts[1]).toContain("'de-DE'");
+
+    await ask(1);
+    expect(shell.inputs).toEqual([IMAGE]);
   });
 
   it("logs nothing when the setting goes off during a reading", async () => {
     const { reader, logger, ask } = createReader();
     const answer = ask(1);
-    reader.update(false);
+    reader.update(false, "en");
 
     expect(await answer).toEqual([
       { id: 1, result: { error: "the Expedition prices are off" } },
@@ -131,20 +146,20 @@ describe("TextReader", () => {
 
   it("reads nothing while the setting is off, or outside Windows", async () => {
     const { reader, shell, ask } = createReader();
-    reader.update(false);
+    reader.update(false, "en");
     expect(await ask(1)).toEqual([
       { id: 1, result: { error: "the Expedition prices are off" } },
     ]);
 
-    reader.update(true);
+    reader.update(true, "en");
     onPlatform("linux");
     expect(await ask(2)).toEqual([
       { id: 2, result: { error: "only Windows reads text" } },
     ]);
     expect(shell.inputs).toEqual([]);
 
-    reader.update(false);
-    reader.update(true);
+    reader.update(false, "en");
+    reader.update(true, "en");
     expect(shell).toMatchObject({ started: 2, running: 0 });
   });
 
@@ -264,8 +279,22 @@ describe("powerShellPath", () => {
   });
 });
 
-describe("TEXT_SCRIPT", () => {
-  it("has no double quote, which the Windows command line would change", () => {
-    expect(TEXT_SCRIPT).not.toContain('"');
+describe("textScript", () => {
+  it.each(["en", "de"])(
+    "has no double quote in the script for %s, which the Windows command line would change",
+    (language) => {
+      expect(textScript(language)).not.toContain('"');
+    },
+  );
+
+  it.each([
+    ["en", "en-US"],
+    ["de", "de-DE"],
+  ])("asks Windows for the recognizer of %s", (language, tag) => {
+    expect(textScript(language)).toContain(`'${tag}'`);
+  });
+
+  it("reads in English for a language that Windows has no tag for", () => {
+    expect(textScript("ru")).toContain("'en-US'");
   });
 });

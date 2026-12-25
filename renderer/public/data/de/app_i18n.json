@@ -522,7 +522,7 @@
   "expedition_prices": {
     "name": "Expeditions-Preise",
     "enabled": "Expeditions-Preise aktivieren (Windows)",
-    "enabled_note": "Braucht das Spiel auf Englisch.",
+    "enabled_note": "Braucht das Spiel auf Englisch oder Deutsch.",
     "each": "je {0}",
     "no_price": "kein Preis",
     "queued": "warten",
