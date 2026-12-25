@@ -75,6 +75,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `libraryOutputPath` | the library widget's `libraryOutputPath` | `FileWriter.restart()` |
 | `stashCapture` | the stash prices widget's `enabled` and `captureEnabled` | `GameCapture.update()`, with `windowTitle` ([stash-detection.md](stash-detection.md)) |
 | `expeditionPrices` | the price check widget's `expeditionPrices` | `GameCapture.update()` and `TextReader.update()` ([expedition-prices.md](expedition-prices.md)) |
+| `language` | the app language of the config | `TextReader.update()`, which reads the game in it ([expedition-prices.md](expedition-prices.md)) |
 
 - `ShortcutAction` is one hotkey and what it does. `shortcut` is key names joined by ` + `, with the modifiers first
   in the order `Ctrl`, `Shift`, `Alt` (`hotkeyToString()`), such as `Ctrl + Alt + D`. With `keepModKeys`, main

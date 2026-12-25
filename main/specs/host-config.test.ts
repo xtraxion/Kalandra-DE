@@ -80,9 +80,11 @@ class FakeGameCapture {
 
 class FakeTextReader {
   enabled = false;
+  language = "";
 
-  update(enabled: boolean) {
+  update(enabled: boolean, language: string) {
     this.enabled = enabled;
+    this.language = language;
   }
 }
 
@@ -130,6 +132,7 @@ const CONFIG: HostConfig = {
   hideOverlayOnBlur: false,
   stashCapture: false,
   expeditionPrices: false,
+  language: "en",
 };
 
 type Switch = {
@@ -186,8 +189,15 @@ describe("passHostConfig", () => {
       "D:/Documents/My Games/Path of Exile 2/poe2_production_Config.ini",
     );
     expect(sent.fileWriter.outputPath).toBe("D:/Library");
+    expect(sent.textReader.language).toBe("en");
     expect(switchesOn(sent)).toEqual([]);
     expect(sent.logger.lines).toEqual([]);
+  });
+
+  it("passes the app language to the reader, which reads the game in it", async () => {
+    const sent = await sendConfig({ ...CONFIG, language: "de" });
+
+    expect(sent.textReader.language).toBe("de");
   });
 
   it.each(Object.keys(SWITCHES))(

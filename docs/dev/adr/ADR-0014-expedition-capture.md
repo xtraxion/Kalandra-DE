@@ -1,6 +1,6 @@
 # ADR-0014: The Expedition prices read the reward names of one picture in main
 
-**Status:** Accepted (2026-12-23)
+**Status:** Accepted (2026-12-25)
 
 ## Context
 
@@ -14,9 +14,9 @@ for them and writes none to `Client.txt`, so the pixels of the game window are t
 the stash, and in every other known area for the panel. Without the area it is for the panel first, and for the stash
 when no row names an item. Reason: one key to learn, and the areas do not overlap.
 
-**2. It is off by default.** It works on Windows, with the setting on and the app language English. The same key hides the
-prices when the picture shows the same rows, and prices the new ones when the list scrolled. Reason: the user decides,
-and after a scroll one press is enough.
+**2. It is off by default.** It works on Windows, with the setting on and the app language English or German. The same key
+hides the prices when the picture shows the same rows, and prices the new ones when the list scrolled. Reason: the user
+decides, and after a scroll one press is enough.
 
 **3. The page finds the panel, and only the reward names leave it.** The page looks for the panel's rows of paper in the
 picture scaled to 720 lines. It cuts out the names, turns everything else
@@ -24,7 +24,7 @@ white, and sends that image to main once. Reason: the rest of the frame can show
 costs far more than finding the rows.
 
 **4. Main reads the text with the recognition built into Windows, in memory.** `TextReader` runs Windows PowerShell
-with a fixed script and passes each image through its input. It runs as long as the setting is on, and uses about
+with a script for the app language and passes each image through its input. It runs as long as the setting is on, and uses about
 100 MB, since on 2026-12-22 its start took 500 ms and a reading in the running one 5 to 17 ms. No image is written to a file, logged or sent to another
 host, one image is read at a time, and main refuses an image while the setting is off. Reason: a web page cannot reach
 that recognition ([ADR-0004](ADR-0004-process-boundary.md)), and a file would outlive a crash.
@@ -41,7 +41,8 @@ the lineage ones, and a panel can list a dozen, so the user chose to search them
 ## Consequences
 
 - A press while the list still scrolls can read a row that the panel cuts off, so the user presses again.
-- Only an English client works: the reader asks for English, and only the English panel was seen.
+- Only an English or German client works: the reader asks for the recognizer of the app language, and only the English
+  panel was seen.
 - On 2026-12-22 the finder, the reader and the names ran on 38 captures of the panel, 31 at 998 to 2160 lines and
   7 at 720 lines, all from the fork named under Related. From 998 lines up, every name of
   an item was read except in rows cut off by the panel, and no name or number was wrong. At 720 lines 40 of 66 rows

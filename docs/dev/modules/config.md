@@ -113,7 +113,7 @@ old one and keep that file, so a saved config must survive every update: this is
 - `saveConfig()` sends `CLIENT->MAIN::save-config` with `JSON.stringify(AppConfig())` when the config differs
   from the last one sent or received, and does nothing while an exclusive widget is shown.
 - `pushHostConfig()` sends `CLIENT->MAIN::update-host-config` with `getConfigForHost()`, which builds the
-  `HostConfig` main reads: every hotkey as a `ShortcutAction`, and the settings main uses. `shortcutActions(config)`
+  `HostConfig` main reads: every hotkey as a `ShortcutAction`, the settings main uses and the app language. `shortcutActions(config)`
   in `shortcut-actions.ts` builds the hotkey list from any config, so the Settings window can check its edited copy.
   [ipc.md](ipc.md) lists each field and each action with the setting it comes from.
 - `poeWebApi()` returns the trade site host: `www.pathofexile.com` when `preferredTradeSite` is `www`, and

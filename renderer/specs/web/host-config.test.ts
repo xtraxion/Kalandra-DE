@@ -90,6 +90,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
       hideOverlayOnBlur: true,
       stashCapture: false,
       expeditionPrices: true,
+      language: "en",
     } satisfies HostConfig);
   });
 

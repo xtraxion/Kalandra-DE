@@ -3,7 +3,7 @@ import type { TextLine, TextReading } from "../../../ipc/text-reading";
 import type { Logger } from "../RemoteLogger";
 import type { ServerEvents } from "../server";
 import { ProgramTimeout, startLineProgram } from "./line-program";
-import { TEXT_SCRIPT } from "./text-script";
+import { textScript } from "./text-script";
 
 const TIMEOUT_MS = 15_000;
 const OFF = "the Expedition prices are off";
@@ -52,6 +52,7 @@ export function parseReading(output: string): TextReading {
 export class TextReader {
   private enabled = false;
   private busy = false;
+  private language = "en";
   private shell: ReturnType<typeof startLineProgram> | null = null;
 
   constructor(
@@ -69,7 +70,12 @@ export class TextReader {
     });
   }
 
-  update(enabled: boolean): void {
+  update(enabled: boolean, language: string): void {
+    if (language !== this.language) {
+      this.language = language;
+      // The script names the language of the recognition, so the old one reads in the old language
+      this.stopShell();
+    }
     this.enabled = enabled;
     if (!enabled) this.stopShell();
     else if (process.platform === "win32") this.runningShell();
@@ -86,7 +92,7 @@ export class TextReader {
         "-NoProfile",
         "-NonInteractive",
         "-Command",
-        TEXT_SCRIPT,
+        textScript(this.language),
       ]);
     }
     return this.shell;
