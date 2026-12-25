@@ -4,7 +4,6 @@
   "app_is_ready": "Is ready and running in background",
   "config_not_json": "Your settings file {0} was not valid JSON. Kalandra kept it as {1} and started with the default settings.",
   "config_unreadable": "Kalandra could not read your settings file {0} ({1}) and started with the default settings. It does not save settings until a restart reads the file.",
-  "reopen_settings": "Press {0} to continue editing.",
   "seconds": "seconds",
   "league": "League",
   "realm": "Realm",
@@ -21,6 +20,17 @@
     "report_bug": "Report a bug on GitHub",
     "quit": "Quit",
     "close": "Close"
+  },
+  "browser": {
+    "loading": "Loading {0}…",
+    "failed": "{0} did not load",
+    "error_status": "{0} answered with status {1}. If the page shows a check, complete it. If it is empty or shows an error, the site can be down: try again later.",
+    "reason_offline": "Your computer is not connected to the internet.",
+    "reason_dns": "Your computer could not find the site. Try another DNS server, such as 1.1.1.1, and turn off your VPN if you use one.",
+    "reason_timeout": "The site did not answer in time. It can be down, or a firewall or VPN blocks it.",
+    "reason_certificate": "Kalandra could not make a secure connection to the site. Check the date of your computer, and whether your antivirus scans web traffic.",
+    "reason_connection": "The connection to the site failed or was blocked. Check your firewall, antivirus and VPN, and allow Kalandra in them.",
+    "reason_other": "Open the site in your normal browser to check that it works, then try again."
   },
   "map.mods.heist": "heist",
   "map.mods.uber": "T17",
@@ -268,7 +278,6 @@
     "untitled": "Untitled",
     "hide": "hide",
     "edit": "edit",
-    "move": "move",
     "delete": "delete"
   },
   "updates": {
@@ -289,7 +298,7 @@
   },
   "widget_menu": {
     "add": "add widget…",
-    "always_show": "Show button for active widgets",
+    "always_show": "Keep active widget buttons visible",
     "price_check": "Price check (Ctrl + V)"
   },
   "stopwatch": {
@@ -314,6 +323,7 @@
     "import_failed": "Could not add the file. Kalandra adds PNG, JPEG, GIF, WebP, AVIF, BMP and ICO images up to about 16 MB."
   },
   "item_search": {
+    "name": "Item search",
     "input": "Search by name…",
     "reset": "Reset items",
     "heist_target": "Type of Item:",
@@ -424,6 +434,8 @@
     "bind_controller_explain": "Adds a controller field beside each hotkey.",
     "read_client_log": "Allow reading of Client.txt file",
     "client_log_explain": "Client.txt log file contains debugging info and chat logs. This is used to detect zone changes and player level ups.",
+    "disable_settings_animation": "Disable the settings window sliding animation",
+    "always_show_overlay": "Always show the overlay, even when the game is not active",
     "hide_overlay_on_blur": "Fully hide overlay when it loses focus instead of making it transparent.",
     "hide_overlay_on_blur_hint": "This may gain performance improvements on some systems, but may induce flickering."
   },
@@ -562,6 +574,7 @@
   "price_overlay": {
     "name": "Price overlay",
     "alternative": "Use alternative Stash / Expedition price checking",
+    "alternative_note": "Prices only the stash items you click, after you click Pricing Mode, instead of the whole tab at once. In Expedition, only gems without a known price need a click. Keep the mouse still for a moment when you click an item.",
     "keep_still": "Keep the mouse still for a moment when you click an item.",
     "league_account": "Select your league and enter your account name (not your character name) on the Price check page.",
     "open_price_check": "Open Price check"
@@ -576,7 +589,7 @@
     "no_panel": "No Expedition rewards found. Open a Remnant and press {key}.",
     "nothing_found": "Nothing to price found.",
     "failed": "Could not read the screen: {error}",
-    "press_remnant": "Press {key} at a Remnant to show prices, Esc to dismiss",
+    "press_remnant": "Press {key} at a Remnant to show prices",
     "other_tab": "This is not {tab}, or its items changed. Try again in a minute.",
     "no_items": "No items found in {tab} yet. Try again in a minute.",
     "stash_reminder": "Remind me of the hotkey in my hideout",

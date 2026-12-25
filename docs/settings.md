@@ -7,6 +7,9 @@ by default) and click the cog icon in the main button bar, the row of icons that
 its widgets. Click **Save** at the bottom of the window to apply your changes and store them in `config.json`
 ([where it is](/download#where-kalandra-keeps-your-settings)), or **Cancel** to close the window without them.
 
+Drag the title bar to move the window together with the panels under it. It stays there until Kalandra restarts, and comes
+back into view when the size or the scale of the screen changes.
+
 The menu on the left lists the pages in this order: Hotkeys, Chat, General, Price check with Estimated value, Price
 overlay with Stash prices, Expedition prices and Ritual prices under it, Map check, Item info, Leveling, Help, Debug and About. The **Quit** button under the menu closes Kalandra.
 
@@ -69,7 +72,7 @@ one by one, the controller uses only the buttons of the prices.
 | **Circle / B** | Closes an open menu, or returns to the game. |
 | Right stick | Scrolls. |
 
-Text still needs a keyboard, and the **move** button of a widget and the built-in browser need a mouse.
+Text still needs a keyboard, and moving a widget by its title bar and the built-in browser need a mouse.
 
 ## Chat
 
@@ -90,8 +93,11 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Background when the Overlay is clickable** | `rgba(129, 139, 149, 0.15)` | The color behind the widgets while the overlay is active, as a CSS color. **Transparent** removes it. |
 | **Clicking on the background focuses the game** | On | Shown when the background is not transparent. A click on the background returns to the game. |
 | **Show a notification when the Overlay detects a PoE window** | On | Shows "Is ready and running in background" for a few seconds when Kalandra finds the game window. When Kalandra started without your saved settings, the notification also says why and shows for 20 seconds, even with this setting off. |
+| **Disable the settings window sliding animation** | Off | When on, the Settings window shows at once instead of sliding in from the top for a second. |
+| **Keep active widget buttons visible** | Off | When on, the main button bar also has a button for each open widget, which hides it. |
 | **Always fully close the overlay instead of hiding it** | Off | When on, closing the price check window or clicking the background always returns to the game. When off, closing the price check window while it shows the [built-in browser](/quick-start#terms) closes only that window. |
-| **Fully hide overlay when it loses focus instead of making it transparent.** | Off | When on, Kalandra hides the overlay window while the game is active and no widget is shown. When off, the window stays over the game and draws nothing. On or off, the overlay window hides while another program is active. The hint under it says this can improve performance on some systems and can cause flickering. |
+| **Always show the overlay, even when the game is not active** | Off | When on, the overlay stays in view over the other programs while you use them, and your clicks go through it to them. It takes clicks again when you return to the game. The hotkeys still work only while the game is active. A price check that you did not click into closes when the cursor moves away from it, as in the game. |
+| **Fully hide overlay when it loses focus instead of making it transparent.** | Off | When on, Kalandra hides the overlay window while the game is active and no widget is shown. When off, the window stays over the game and draws nothing. On or off, the overlay window hides while another program is active, unless **Always show the overlay, even when the game is not active** is on. The hint under it says this can improve performance on some systems and can cause flickering. |
 | **PoE window title** (Restart required) | `Path of Exile 2` | The title of the game window that Kalandra attaches the overlay to. A change takes effect after Kalandra restarts. |
 | **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker and removes it from the menu. |
 | **Enable experimental features** | Off | Shows the **Item Data Collection** checkbox. Checking it adds the Library widget, which writes items to a CSV file, to the main button bar. [Item data](/item-data) documents it. |

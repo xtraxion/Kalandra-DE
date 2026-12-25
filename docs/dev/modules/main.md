@@ -145,13 +145,13 @@ The entry, the server and the app services, in `main/src/`:
   frameless window. `loadAppPage(address)` loads `http://localhost:<port>/index.html`, or the Vite dev server in
   development, or with `--no-overlay` opens `pageUrl()` in the browser. A load or a link that fails logs
   `error [Overlay] Cannot ...`. `assertOverlayActive()`, `assertGameActive()` and `toggleActiveState()` move the focus
-  between the overlay and the game, and `isInteractable` is true while the overlay has it. `focusGameFor(action)` calls
+  between the overlay and the game, and `isInteractable` is true while the overlay has it, also while the user is in another program: when the game then gets the focus, `OverlayFocus.takeBack()` gives it to the overlay again, at most once a second. `focusGameFor(action)` calls
   `assertGameActive()`, returns whether the game window has the focus and logs `warn [Overlay] Skipped <action>` if not.
   While the overlay has focus the hotkeys are not registered, so the window's `before-input-event` handler checks each
   key press with `overlayKeyCommand()`: `Escape` and `Ctrl + W` return to the game, and the overlay key toggles the
-  focus. `updateOpts(settings)` reads `overlayKey`, `windowTitle` and `hideOverlayOnBlur` by name
+  focus. `updateOpts(settings)` reads `overlayKey`, `windowTitle`, `alwaysShowOverlay` and `hideOverlayOnBlur` by name
   (`OverlaySettings`) and attaches the window to the game window. The library hides the window while neither the game
-  nor the overlay has the focus. With `hideOverlayOnBlur` main also hides it while the overlay is not active and
+  nor the overlay has the focus. On Windows `OverlayBrowserWindow.hide()` then only makes it transparent and lets clicks through, since Windows animates each window it shows for 200 ms; with `alwaysShowOverlay` it stays in view on each platform (`staysVisible`). `focus` on the window then gives the focus to the game, and `hideFully()` really hides it, also when the game closes. With `hideOverlayOnBlur` main also hides it while the overlay is not active and
   either the game is not active or the page sent `OVERLAY->MAIN::render-state` with `shouldShow` false. When the game
   has administrator rights that Kalandra lacks, it shows the error `PoE2 window: no access`. `watchPage()` in
   `page-watch.ts` logs a failed page load, except `ERR_ABORTED`, which a reload causes, and an exit of its renderer

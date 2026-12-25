@@ -911,6 +911,50 @@ Map8Mod.mapEffectiveness = 26;
 Map8Mod.sectionCount = 6;
 // #endregion Map8Mod
 
+// #region Map8ModDropChance
+export const Map8ModDropChance = new TestItem(`Item Class: Waystones
+Rarity: Rare
+Destiny Determination
+Waystone (Tier 15)
+--------
+Monster Level: 79
+Revives Available: 0 (augmented)
+Pack Size: +26% (augmented)
+Monster Rarity: +43% (augmented)
+Monster Effectiveness: +39% (augmented)
+Waystone Drop Chance: +125% (augmented)
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Puncturing" (Tier: 1) }
+Monsters have 20(15-20)% chance to inflict Bleeding on Hit
+{ Prefix Modifier "Painful" (Tier: 1) }
+18(15-19)% increased Monster Damage
+{ Prefix Modifier "Destructive" (Tier: 1) }
+Monsters have 212(200-240)% increased Critical Hit Chance
+Monsters have +21(21-25)% Critical Damage Bonus
+{ Prefix Modifier "Impacting" (Tier: 1) }
+Monsters have 92(90-100)% increased Stun Buildup
+{ Suffix Modifier "of the Unwavering" (Tier: 1) }
+Monsters have 72(70-79)% increased Ailment Threshold
+Monsters have 68(60-69)% increased Stun Threshold
+{ Suffix Modifier "of Enduring" (Tier: 1) }
+Monsters are Armoured
+{ Suffix Modifier "of Exposure" (Tier: 1) }
+-6(-8--6)% maximum Player Resistances
+{ Suffix Modifier "of Shocking" (Tier: 1) }
+Area has patches of Shocked Ground — Unscalable Value
+--------
+Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.
+--------
+Corrupted
+`);
+Map8ModDropChance.category = ItemCategory.Map;
+Map8ModDropChance.rarity = ItemRarity.Rare;
+Map8ModDropChance.mapTier = 15;
+Map8ModDropChance.isCorrupted = true;
+// #endregion Map8ModDropChance
+
 // #region FracturedItem
 export const FracturedItem = new TestItem(`Item Class: Bows
 Rarity: Rare
@@ -1865,3 +1909,251 @@ MagicGoldRing.category = ItemCategory.Ring;
 MagicGoldRing.rarity = ItemRarity.Magic;
 MagicGoldRing.itemLevel = 82;
 // #endregion MagicGoldRing
+
+// #region MagicWarlordCuirass
+export const MagicWarlordCuirass = new TestItem(`Item Class: Body Armours
+Rarity: Magic
+Jagged Warlord Cuirass of Thermokryptance
+--------
+Armour: 496
+--------
+Requires: Level 80, 121 (unmet) Str
+--------
+Item Level: 81
+--------
+{ Implicit Modifier — Armour, Elemental }
++23(15-25)% of Armour also applies to Elemental Damage
+--------
+{ Prefix Modifier "Jagged" (Tier: 1) — Damage, Physical }
+144(101-151) to 185(152-220) Physical Thorns damage
+{ Suffix Modifier "of Thermokryptance" (Tier: 1) — Armour, Elemental }
++45(44-50)% of Armour also applies to Elemental Damage
+`);
+MagicWarlordCuirass.category = ItemCategory.BodyArmour;
+MagicWarlordCuirass.rarity = ItemRarity.Magic;
+MagicWarlordCuirass.itemLevel = 81;
+// #endregion MagicWarlordCuirass
+
+// #region MagicEmerald
+export const MagicEmerald = new TestItem(`Item Class: Jewels
+Rarity: Magic
+Archer's Emerald of Alacrity
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Archer's" (Tier: 1) — Damage }
+10(8-12)% increased Projectile Damage
+{ Suffix Modifier "of Alacrity" (Tier: 1) — Attack, Speed }
+4(2-4)% increased Attack Speed
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+`);
+MagicEmerald.category = ItemCategory.Jewel;
+MagicEmerald.rarity = ItemRarity.Magic;
+MagicEmerald.itemLevel = 79;
+// #endregion MagicEmerald
+
+// #region RareEmerald
+export const RareEmerald = new TestItem(`Item Class: Jewels
+Rarity: Rare
+Plague Bloom
+Emerald
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Perforating" (Tier: 1) — Damage, Attack }
+10(9-12)% increased Damage with Bows
+{ Suffix Modifier "of Alacrity" (Tier: 1) — Attack, Speed }
+3(2-4)% increased Attack Speed
+{ Suffix Modifier "of the Woodland" (Tier: 1) — Charm }
+11(8-12)% increased Charm Effect Duration
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+`);
+RareEmerald.category = ItemCategory.Jewel;
+RareEmerald.rarity = ItemRarity.Rare;
+RareEmerald.itemLevel = 80;
+// #endregion RareEmerald
+
+// #region RareWand
+export const RareWand = new TestItem(`Item Class: Wands
+Rarity: Rare
+Maelström Call
+Dueling Wand
+--------
+Requires: Level 63, 108 Int
+--------
+Sockets: S
+--------
+Item Level: 81
+--------
+Grants Skill: Level 18 Spellslinger
+--------
+{ Prefix Modifier "Mazarine" (Tier: 2) — Mana }
++148(125-149) to maximum Mana
+{ Prefix Modifier "Electrifying" (Tier: 2) — Damage, Elemental, Lightning }
+Gain 25(25-27)% of Damage as Extra Lightning Damage
+{ Suffix Modifier "of Hording" (Tier: 1) — Elemental }
++2 to maximum number of Elemental Infusions
+{ Suffix Modifier "of Rot" (Tier: 2) }
+33(31-37)% increased Decay inflicted
+{ Suffix Modifier "of the Arctic" (Tier: 1) — Elemental, Cold, Ailment }
+74(71-80)% increased Freeze Buildup
+`);
+RareWand.category = ItemCategory.Wand;
+RareWand.rarity = ItemRarity.Rare;
+RareWand.itemLevel = 81;
+// #endregion RareWand
+
+// #region RareRubyRing
+export const RareRubyRing = new TestItem(`Item Class: Rings
+Rarity: Rare
+Morbid Knot
+Ruby Ring
+--------
+Requires: Level 43
+--------
+Item Level: 83
+--------
+{ Implicit Modifier — Elemental, Fire, Resistance }
++26(20-30)% to Fire Resistance
+--------
+{ Prefix Modifier "Darkened" (Tier: 3) — Damage, Chaos }
+28(24-28)% increased Chaos Damage
+{ Prefix Modifier "Virile" (Tier: 1) — Life }
++131(120-139) to maximum Life
+{ Prefix Modifier "Annealed" (Tier: 4) — Damage, Physical, Attack }
+Adds 8(6-10) to 15(12-17) Physical Damage to Attacks
+{ Suffix Modifier "of Archaeology" (Tier: 1) }
+16(15-18)% increased Rarity of Items found
+{ Suffix Modifier "of the Furnace" (Tier: 4) — Elemental, Fire, Resistance }
++30(26-30)% to Fire Resistance
+`);
+RareRubyRing.category = ItemCategory.Ring;
+RareRubyRing.rarity = ItemRarity.Rare;
+RareRubyRing.itemLevel = 83;
+// #endregion RareRubyRing
+
+// #region RareAmphoraTrap
+export const RareAmphoraTrap = new TestItem(`Item Class: Traps
+Rarity: Rare
+Spirit Kit
+Amphora Trap
+--------
+Physical Damage: 46-69
+Cold Damage: 30-56 (cold)
+Critical Hit Chance: 10.00%
+Attacks per Second: 1.75
+--------
+Requires: Level 72, 51 (augmented) Dex, 51 (augmented) Int
+--------
+Item Level: 80
+--------
+Grants Skill: Shrapnel Trap
+Grants Skill: Level 17 Release Toxins
+--------
+{ Prefix Modifier "Frozen" (Tier: 5) — Damage, Elemental, Cold, Attack }
+Adds 30(29-40) to 56(45-61) Cold Damage
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of Assimilation" (Tier: 1) — Mana }
+Gain 40(36-45) Mana per enemy killed
+{ Suffix Modifier "of the Arid" (Tier: 3) — Mana, Physical, Attack }
+Leeches 6.2(6-6.9)% of Physical Damage as Mana
+`);
+RareAmphoraTrap.category = ItemCategory.Trap;
+RareAmphoraTrap.rarity = ItemRarity.Rare;
+RareAmphoraTrap.itemLevel = 80;
+// #endregion RareAmphoraTrap
+
+// #region RareGoldAmulet
+export const RareGoldAmulet = new TestItem(`Item Class: Amulets
+Rarity: Rare
+Agony Medallion
+Gold Amulet
+--------
+Requires: Level 44
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+12(12-20)% increased Rarity of Items found
+--------
+{ Prefix Modifier "Collector's" (Tier: 2) }
+15(12-15)% increased Rarity of Items found
+{ Prefix Modifier "Countess'" (Tier: 1) }
++49(47-50) to Spirit
+{ Suffix Modifier "of Euphoria" (Tier: 2) — Mana }
+59(50-59)% increased Mana Regeneration Rate
+{ Suffix Modifier "of the Comet" (Tier: 6) — Attribute }
++11(11-13) to all Attributes
+`);
+RareGoldAmulet.category = ItemCategory.Amulet;
+RareGoldAmulet.rarity = ItemRarity.Rare;
+RareGoldAmulet.itemLevel = 81;
+// #endregion RareGoldAmulet
+
+// #region RareGoldRing
+export const RareGoldRing = new TestItem(`Item Class: Rings
+Rarity: Rare
+Fate Circle
+Gold Ring
+--------
+Requires: Level 59
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+14(6-15)% increased Rarity of Items found
+--------
+{ Prefix Modifier "Alpine" (Tier: 4) — Damage, Elemental, Cold }
+21(19-23)% increased Cold Damage
+{ Prefix Modifier "Rotund" (Tier: 2) — Life }
++114(100-119) to maximum Life
+{ Suffix Modifier "of Magma" (Tier: 2) — Elemental, Fire, Resistance }
++40(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Phantom" (Tier: 1) — Attribute }
++31(31-33) to Dexterity
+`);
+RareGoldRing.category = ItemCategory.Ring;
+RareGoldRing.rarity = ItemRarity.Rare;
+RareGoldRing.itemLevel = 80;
+// #endregion RareGoldRing
+
+// #region Greentusk
+export const Greentusk = new TestItem(`Item Class: One Hand Swords
+Rarity: Unique
+Greentusk
+Sanctuary Sword
+--------
+Physical Damage: 20-32 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.62 (augmented)
+--------
+Requires: Level 10, 11 Str, 15 Dex
+--------
+Item Level: 66
+--------
+{ Implicit Modifier }
+Parried lasts for an additional +2(1-2) seconds
+--------
+{ Unique Modifier — Damage, Physical, Attack }
+Adds 10(8-12) to 15(14-20) Physical Damage
+{ Unique Modifier — Attack, Speed }
+12(10-15)% increased Attack Speed
+{ Unique Modifier — Attribute }
++13(10-20) to Dexterity
+{ Unique Modifier }
+Engage applies Parried on Hit while in Off-hand
+Hits do not remove the Parried Debuff while in your Main Hand
+All Hits count as Consuming the Parried Debuff while in your Main Hand — Unscalable Value
+--------
+"By the green tusks of Gorthir were the Eternal dogs repelled,
+sent scurrying back to Sarn with their tails between their legs...
+or else left to feed the soil they dared sully with their conquest."
+- Thane Rigwald
+`);
+Greentusk.category = ItemCategory.OneHandedSword;
+Greentusk.rarity = ItemRarity.Unique;
+Greentusk.itemLevel = 66;
+// #endregion Greentusk

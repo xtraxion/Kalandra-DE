@@ -13,6 +13,11 @@ import { hotkeyConfig } from "../hotkey-config";
 // PriceTrend.vue imports vue3-apexcharts, which reads window when it loads; no test draws a chart
 vi.mock("vue3-apexcharts", () => ({ default: {} }));
 
+const SCREEN = {
+  size: shallowRef({ width: 1920, height: 1080 }),
+  active: shallowRef(true),
+};
+
 type Window = ComponentPublicInstance & {
   menuItems: Array<{ name?: string; isSelected?: boolean }>;
   openPage: (page: SettingsPage) => void;
@@ -24,6 +29,26 @@ afterEach(() => {
 });
 
 describe("the Settings window", () => {
+  it.each([
+    { disabled: true, unmoving: 2 },
+    { disabled: false, unmoving: 0 },
+  ])(
+    "stops the slide of $unmoving parts with the setting that disables it: $disabled",
+    async ({ disabled, unmoving }) => {
+      setupTests();
+      AppConfig().disableSettingsAnimation = disabled;
+      vi.stubGlobal("document", { documentElement: { lang: "" } });
+      const app = createSSRApp(SettingsWindow, {
+        config: { wmId: 9, wmType: "settings", wmWants: "show", wmFlags: [] },
+      }).use(await init("en"));
+      app.provide("wm", { widgets: shallowRef([]), ...SCREEN });
+
+      const html = await renderToString(app);
+
+      expect(html.match(/animation:\s*none/g) ?? []).toHaveLength(unmoving);
+    },
+  );
+
   it("opens the page that a button of another page names, with it selected in the menu", async () => {
     setupTests();
     const config = hotkeyConfig();
@@ -32,7 +57,7 @@ describe("the Settings window", () => {
     const app = createSSRApp(SettingsWindow, {
       config: { wmId: 9, wmType: "settings", wmWants: "show", wmFlags: [] },
     }).use(await init("en"));
-    app.provide("wm", { widgets: shallowRef(config.widgets) });
+    app.provide("wm", { widgets: shallowRef(config.widgets), ...SCREEN });
     let settings: Window | undefined;
     app.mixin({
       created(this: ComponentPublicInstance) {

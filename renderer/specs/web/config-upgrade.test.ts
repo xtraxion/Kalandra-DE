@@ -855,6 +855,22 @@ describe("upgradeConfig", () => {
     expect(upgrade(config).ritualPrices).toBe(false);
   });
 
+  it("leaves the overlay hidden outside the game in a version 59 config", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 59;
+    Reflect.deleteProperty(config, "alwaysShowOverlay");
+
+    expect(upgrade(config).alwaysShowOverlay).toBe(false);
+  });
+
+  it("keeps the slide animation of the Settings window in a version 60 config", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 60;
+    Reflect.deleteProperty(config, "disableSettingsAnimation");
+
+    expect(upgrade(config).disableSettingsAnimation).toBe(false);
+  });
+
   it("shows the referral code to a version 52 config", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 52;

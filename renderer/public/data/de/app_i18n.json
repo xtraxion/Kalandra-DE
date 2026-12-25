@@ -4,7 +4,6 @@
   "app_is_ready": "Bereit und läuft im Hintergrund",
   "config_not_json": "Deine Einstellungsdatei {0} war kein gültiges JSON. Kalandra hat sie als {1} gesichert und mit den Standardeinstellungen gestartet.",
   "config_unreadable": "Kalandra konnte deine Einstellungsdatei {0} ({1}) nicht lesen und hat mit den Standardeinstellungen gestartet. Einstellungen werden erst gespeichert, wenn ein Neustart die Datei liest.",
-  "reopen_settings": "Drücke {0}, um die Bearbeitung fortzusetzen.",
   "seconds": "Sekunden",
   "league": "Liga",
   "realm": "Realm",
@@ -21,6 +20,17 @@
     "report_bug": "Einen Fehler auf GitHub melden",
     "quit": "Beenden",
     "close": "Schließen"
+  },
+  "browser": {
+    "loading": "{0} wird geladen…",
+    "failed": "{0} konnte nicht geladen werden",
+    "error_status": "{0} hat mit Status {1} geantwortet. Wenn die Seite eine Prüfung zeigt, löse sie aus. Ist die Seite leer oder zeigt sie einen Fehler, ist die Seite vielleicht ausgefallen: versuche es später erneut.",
+    "reason_offline": "Dein Computer ist nicht mit dem Internet verbunden.",
+    "reason_dns": "Dein Computer konnte die Seite nicht finden. Versuche einen anderen DNS-Server, zum Beispiel 1.1.1.1, und schalte ein VPN aus, wenn du eines benutzt.",
+    "reason_timeout": "Die Seite hat nicht rechtzeitig geantwortet. Sie kann ausgefallen sein, oder eine Firewall oder ein VPN blockiert sie.",
+    "reason_certificate": "Kalandra konnte keine sichere Verbindung zur Seite aufbauen. Prüfe das Datum deines Computers und ob dein Virenschutz den Webverkehr prüft.",
+    "reason_connection": "Die Verbindung zur Seite ist fehlgeschlagen oder wurde blockiert. Prüfe deine Firewall, deinen Virenschutz und dein VPN und erlaube Kalandra dort.",
+    "reason_other": "Öffne die Seite in deinem normalen Browser, um zu prüfen, ob sie funktioniert, und versuche es dann erneut."
   },
   "map.mods.heist": "Heist",
   "map.mods.uber": "T17",
@@ -268,7 +278,6 @@
     "untitled": "Ohne Titel",
     "hide": "verbergen",
     "edit": "bearbeiten",
-    "move": "verschieben",
     "delete": "löschen"
   },
   "updates": {
@@ -289,7 +298,7 @@
   },
   "widget_menu": {
     "add": "Widget hinzufügen…",
-    "always_show": "Schaltfläche für aktive Widgets anzeigen",
+    "always_show": "Schaltflächen der aktiven Widgets sichtbar lassen",
     "price_check": "Preisprüfung (Strg + V)"
   },
   "stopwatch": {
@@ -314,6 +323,7 @@
     "import_failed": "Datei konnte nicht hinzugefügt werden. Kalandra fügt PNG-, JPEG-, GIF-, WebP-, AVIF-, BMP- und ICO-Bilder bis etwa 16 MB hinzu."
   },
   "item_search": {
+    "name": "Gegenstandssuche",
     "input": "Nach Namen suchen…",
     "reset": "Gegenstände zurücksetzen",
     "heist_target": "Heist-Ziel:",
@@ -424,6 +434,8 @@
     "bind_controller_explain": "Fügt bei jeder Tastenkombination ein Feld für den Controller hinzu.",
     "read_client_log": "Lesen der Client.txt-Datei erlauben",
     "client_log_explain": "Die Client.txt-Protokolldatei enthält Debug-Informationen und Chat-Protokolle. Sie wird genutzt, um Zonenwechsel und Stufenaufstiege zu erkennen.",
+    "disable_settings_animation": "Animation des Einstellungsfensters deaktivieren",
+    "always_show_overlay": "Overlay immer anzeigen, auch wenn das Spiel nicht aktiv ist",
     "hide_overlay_on_blur": "Overlay beim Verlust des Fokus vollständig ausblenden, statt es transparent zu machen.",
     "hide_overlay_on_blur_hint": "Das kann auf manchen Systemen die Leistung verbessern, kann aber auch Flackern verursachen."
   },
@@ -562,6 +574,7 @@
   "price_overlay": {
     "name": "Preis-Overlay",
     "alternative": "Alternative Lager- und Expeditions-Preisprüfung nutzen",
+    "alternative_note": "Preist nur die Stash-Gegenstände, die du anklickst, nachdem du den Preis-Modus geklickt hast, statt den ganzen Tab auf einmal. Bei Expedition brauchen nur Gemmen ohne bekannten Preis einen Klick. Bewege die Maus einen Moment nicht, wenn du einen Gegenstand anklickst.",
     "keep_still": "Bewege die Maus einen Moment nicht, wenn du einen Gegenstand anklickst.",
     "league_account": "Wähle auf der Seite Preisprüfung deine Liga und gib deinen Kontonamen ein (nicht den Namen deines Charakters).",
     "open_price_check": "Preisprüfung öffnen"
@@ -576,7 +589,7 @@
     "no_panel": "Keine Expeditions-Belohnungen gefunden. Öffne einen Überrest und drücke {key}.",
     "nothing_found": "Nichts zum Bepreisen gefunden.",
     "failed": "Konnte den Bildschirm nicht lesen: {error}",
-    "press_remnant": "Drücke {key} an einem Überrest, um die Preise zu zeigen, Esc schließt den Hinweis",
+    "press_remnant": "Drücke {key} an einem Überrest, um die Preise zu zeigen",
     "other_tab": "Das ist nicht {tab}, oder seine Gegenstände haben sich geändert. Versuche es in einer Minute erneut.",
     "no_items": "Noch keine Gegenstände in {tab} gefunden. Versuche es in einer Minute erneut.",
     "stash_reminder": "Mich an die Tastenkombination in meinem Versteck erinnern",

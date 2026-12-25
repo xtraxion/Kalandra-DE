@@ -20,22 +20,35 @@ public stash tab of yours with the estimated value. It is off by default, and un
 off too.
 
 For a rare item, it also turns on the filters of the stats that set most of an item's price, at any tier: skill
-levels, Critical Hit Chance and Critical Damage Bonus, Spell Damage, elemental and attack damage, Attack and Cast
-Speed, Spirit and Rarity of Items found. Stats that add little to the price, such as stun threshold, ailment durations
+levels, Critical Hit Chance and Critical Damage Bonus, Spell Damage, elemental and attack damage, damage gained as extra damage, Attack and Cast
+Speed, Spirit, the part of Armour that also applies to Elemental Damage, and Rarity of Items found. Stats that add little to the price, such as stun threshold, ailment durations
 on you or mana per kill, stay off, so the search finds items that sell for the same reasons as yours.
+If the item has both damage added to attacks and damage that those attacks do not use, such as Chaos Damage beside Physical
+Damage to Attacks, only the one with the better tier turns on: few builds use both, and the few items with both ask far more.
+If the base of the item also has Rarity of Items found, as a Gold Amulet does, that turns on beside the modifier.
+On a ring, Strength, Dexterity or Intelligence turns on when one modifier of tier 1 gives all of it.
+If no filter would be on, it turns on the modifiers of tier 1, so a rare item is not compared with all others of its kind.
 
 A magic item with a high item level sells as a base to craft on. For one you can still modify, at item level 79 or more (78 for
 a wand or a staff), it turns on the same filters and a **Rarity: Magic** filter, so the search leaves out finished
-rare items. Turn that filter off to search every rarity. A jewel is always searched among magic jewels, and a tablet or
+rare items. Turn that filter off to search every rarity. If the item has none of these stats, it turns on the item level
+filter instead, so the search leaves out cheap bases of a lower level. A tablet or
 a Waystone does not get the filter, since its item level does not matter.
+
+A magic jewel is searched among magic jewels with all its modifiers on, since they are all that sets its price.
+For a rare jewel, every damage, speed and critical hit modifier also counts as valuable, such as Damage with Bows.
+
+A rare Waystone is searched by its bonuses: pack size, drop chance, monster rarity, monster effectiveness and item rarity.
+Its modifiers stay off. If that finds too few listings, turn off the bonuses you care about least.
 
 ## What the line shows
 
 For example: **Estimated value:** `~ 5 ex (5 ~ 6 ex)` **high reliability**, after a yellow exclamation mark.
 
-- The price after `~`, in Divine Orbs from about one Divine Orb on, and in your primary base currency below.
+- The price after `~`, in the most valuable of Divine, Chaos and Exalted Orbs that it is worth about one of. With Chaos Orb
+  as your primary base currency, a price below one Chaos Orb stays in Chaos Orbs.
 - The range in brackets, from a price for a quick sale to one to try when you can wait. Each end has its own currency, such as
-  `40 ex ~ 1.8 div`, and one price shows when both ends are the same.
+  `4 c ~ 1.8 div`, and one price shows when both ends are the same.
 - The reliability: **high reliability**, **medium reliability** or **low reliability**.
 - **too few listings** when fewer than three sellers are left to count.
 

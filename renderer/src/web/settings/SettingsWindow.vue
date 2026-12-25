@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div :class="$style.podium" v-if="podiumVisible">
+    <div :class="$style.podium" :style="{ translate }" v-if="podiumVisible">
       <div v-for="i in [2, 4, 5, 3, 1]">
         <div
           v-for="patron in patrons[i - 1]"
@@ -17,7 +17,11 @@
         </div>
       </div>
     </div>
-    <div :class="[$style.below, { invisible: podiumVisible }]">
+    <div
+      ref="below"
+      :class="[$style.below, { invisible: podiumVisible }]"
+      :style="panelStyle"
+    >
       <referral-box
         v-if="configClone?.showReferral"
         @hide="hideReferral(configClone)"
@@ -39,11 +43,18 @@
       </div>
     </div>
     <div
+      ref="panel"
       :class="$style.window"
       class="grow layout-column"
+      :style="panelStyle"
       :onMouseenter="hidePodium"
     >
-      <AppTitleBar @close="cancel" :title="t('settings.title')" />
+      <AppTitleBar
+        class="cursor-move"
+        @mousedown="startMove"
+        @close="cancel"
+        :title="t('settings.title')"
+      />
       <div class="flex grow min-h-0">
         <div
           class="pl-2 pt-2 bg-gray-900 flex flex-col gap-1"
@@ -138,6 +149,7 @@ import { disableWidget, enableWidget, findWidget } from "./utils";
 import { settingsDraft } from "./draft";
 import { saveSettings } from "./save-settings";
 import { isSubPage, menuPages, type SettingsPage } from "./menu";
+import { useMovablePanel } from "./movable-panel";
 
 const PAGES: Record<SettingsPage, Component> = {
   "hotkeys": SettingsHotkeys,
@@ -311,8 +323,28 @@ export default defineComponent({
       ),
     );
 
+    const panel = shallowRef<HTMLElement | null>(null);
+    const below = shallowRef<HTMLElement | null>(null);
+    const { startMove, translate } = useMovablePanel(
+      panel,
+      below,
+      wm.size,
+      () => wm.active.value && props.config.wmWants === "show",
+    );
+
+    // The saved setting, since the window would slide in again when the user unticks the box
+    const panelStyle = computed(() => ({
+      translate: translate.value,
+      animation: AppConfig().disableSettingsAnimation ? "none" : undefined,
+    }));
+
     return {
       t,
+      panel,
+      below,
+      startMove,
+      translate,
+      panelStyle,
       save() {
         if (!configClone.value) return;
         saveSettings(configClone.value, () => wm.hide(props.config.wmId));
