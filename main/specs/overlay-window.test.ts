@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IpcEvent } from "../../ipc/types";
 import { Logger } from "../src/RemoteLogger";
 import { GameWindow } from "../src/windowing/GameWindow";
+import type { OverlayBrowserWindow } from "../src/windowing/OverlayBrowserWindow";
 import {
   OverlayWindow,
   type OverlaySettings,
@@ -156,8 +157,14 @@ function createOverlay() {
 function settings(
   windowTitle: string,
   hideOverlayOnBlur: boolean,
+  alwaysShowOverlay = false,
 ): OverlaySettings {
-  return { overlayKey: "Shift + Space", windowTitle, hideOverlayOnBlur };
+  return {
+    overlayKey: "Shift + Space",
+    windowTitle,
+    alwaysShowOverlay,
+    hideOverlayOnBlur,
+  };
 }
 
 // The fakes reject at once, so the window has handled each rejection after the pending promise callbacks
@@ -218,12 +225,12 @@ afterEach(() => {
 
 describe("OverlayWindow", () => {
   it.each([
-    ["win32", true],
-    ["linux", false],
-    ["darwin", true],
+    ["win32", true, false],
+    ["linux", false, false],
+    ["darwin", true, true],
   ] as const)(
-    "creates the window on %s with rounded corners %s",
-    (platform, rounded) => {
+    "creates the window on %s with rounded corners %s and edges to drag %s",
+    (platform, rounded, resizable) => {
       Object.defineProperty(process, "platform", { value: platform });
 
       const { shown } = createOverlay();
@@ -232,6 +239,7 @@ describe("OverlayWindow", () => {
         icon: path.join(__dirname, "../src/windowing/icons", "icon.png"),
         transparent: true,
         roundedCorners: rounded,
+        resizable,
       });
       expect(shown.menu.map((item) => item.role)).toEqual([
         "editMenu",
@@ -396,6 +404,18 @@ describe("OverlayWindow", () => {
     expect(desktop.attached[0].window).toBeDefined();
   });
 
+  it("keeps its window in view with the setting for it, and hides it again without", () => {
+    const { overlay } = createOverlay();
+    const staysVisible = () =>
+      (desktop.attached[0].window as OverlayBrowserWindow).staysVisible;
+
+    overlay.updateOpts(settings("Path of Exile 2", false, true));
+    expect(staysVisible()).toBe(true);
+
+    overlay.updateOpts(settings("Path of Exile 2", false));
+    expect(staysVisible()).toBe(false);
+  });
+
   it("shows an error when the game runs with administrator rights, and tells the page when it attaches", () => {
     createOverlay();
 
@@ -412,14 +432,57 @@ describe("OverlayWindow", () => {
     const { overlay } = createOverlay();
     overlay.updateOpts(settings("Path of Exile 2", false));
 
-    overlay.assertOverlayActive();
     OverlayController.events.emit("focus");
+    OverlayController.events.emit("blur");
 
-    expect(game.isActive).toBe(true);
-    expect(overlay.isInteractable).toBe(false);
     expect(
       sent("MAIN->OVERLAY::focus-change").map((event) => event.payload),
-    ).toEqual([{ game: true, overlay: false }]);
+    ).toEqual([
+      { game: true, overlay: false },
+      { game: false, overlay: false },
+    ]);
+    expect(desktop.focus).toEqual([]);
+  });
+
+  it("opens the overlay again when the user comes back to the game from another program", () => {
+    const { overlay } = createOverlay();
+    overlay.updateOpts(settings("Path of Exile 2", true));
+    OverlayController.events.emit("focus");
+    overlay.assertOverlayActive();
+
+    OverlayController.events.emit("focus");
+
+    expect(desktop.focus).toEqual(["overlay", "overlay"]);
+    expect(overlay.focus).toEqual({ game: false, overlay: true });
+    expect(sent("MAIN->OVERLAY::focus-change").at(-1)?.payload).toEqual({
+      game: false,
+      overlay: true,
+    });
+  });
+
+  it("leaves the overlay closed when the user closed it before going to another program", () => {
+    const { overlay } = createOverlay();
+    overlay.updateOpts(settings("Path of Exile 2", false));
+    overlay.assertOverlayActive();
+    overlay.assertGameActive();
+    OverlayController.events.emit("blur");
+
+    OverlayController.events.emit("focus");
+
+    expect(desktop.focus).toEqual(["overlay", "game"]);
+    expect(overlay.focus).toEqual({ game: true, overlay: false });
+  });
+
+  it("closes the overlay when the game takes the focus again right after", () => {
+    const { overlay } = createOverlay();
+    overlay.updateOpts(settings("Path of Exile 2", false));
+    overlay.assertOverlayActive();
+
+    OverlayController.events.emit("focus");
+    OverlayController.events.emit("focus");
+
+    expect(desktop.focus).toEqual(["overlay", "overlay"]);
+    expect(overlay.focus).toEqual({ game: true, overlay: false });
   });
 
   it("names the current focus of the game window and the overlay", () => {
@@ -511,7 +574,8 @@ describe("OverlayWindow", () => {
       expect(shown.visible).toBe(true);
     });
 
-    it("hides the window while the page has nothing to show", async () => {
+    it("really hides the window on Windows while the page has nothing to show", async () => {
+      Object.defineProperty(process, "platform", { value: "win32" });
       const { overlay, shown } = createOverlay();
       overlay.updateOpts(settings("Path of Exile 2", true));
       OverlayController.events.emit("focus");

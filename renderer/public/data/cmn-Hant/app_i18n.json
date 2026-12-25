@@ -2,7 +2,6 @@
   "please_wait": "請稍候…",
   "choose_file": "選擇文件",
   "app_is_ready": "已準備就緒並在後台運行",
-  "reopen_settings": "按 {0} 以繼續編輯。",
   "seconds": "秒",
   "league": "聯盟",
   "realm": "區域",
@@ -209,7 +208,6 @@
     "title": "小工具標題",
     "hide": "隱藏",
     "edit": "編輯",
-    "move": "移動",
     "delete": "刪除"
   },
   "updates": {

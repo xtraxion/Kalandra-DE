@@ -1,5 +1,5 @@
 import path from "path";
-import { BrowserWindow, dialog, shell, Menu } from "electron";
+import { dialog, shell, Menu } from "electron";
 import {
   OverlayController,
   OVERLAY_WINDOW_OPTS,
@@ -11,6 +11,7 @@ import type { ServerEvents } from "../server";
 import { type Logger, logRejection } from "../RemoteLogger";
 import type { PageFrame } from "./GameCapture";
 import type { GameWindow } from "./GameWindow";
+import { OverlayBrowserWindow } from "./OverlayBrowserWindow";
 import { OverlayFocus } from "./OverlayFocus";
 import { OverlayPlacement } from "./OverlayPlacement";
 import { overlayKeyCommand } from "./overlay-keys";
@@ -19,13 +20,13 @@ import { watchPage } from "./page-watch";
 /** The settings that `updateOpts()` reads, by their names in `HostConfig`. */
 export type OverlaySettings = Pick<
   HostConfig,
-  "overlayKey" | "windowTitle" | "hideOverlayOnBlur"
+  "overlayKey" | "windowTitle" | "alwaysShowOverlay" | "hideOverlayOnBlur"
 >;
 
 export class OverlayWindow {
   public isInteractable = false;
   public wasUsedRecently = true;
-  private window?: BrowserWindow;
+  private window?: OverlayBrowserWindow;
   private placement?: OverlayPlacement;
   private overlayKey: string = "Shift + Space";
   private shouldShowOverlay = true;
@@ -59,12 +60,14 @@ export class OverlayWindow {
       this.syncWindowVisibility();
     });
 
-    this.window = new BrowserWindow({
+    this.window = new OverlayBrowserWindow({
       icon: path.join(__dirname, process.env.STATIC, "icon.png"),
       ...OVERLAY_WINDOW_OPTS,
       // Electron rounds a frameless window's corners on Linux too, which would clip the overlay's corners there.
       // macOS keeps the default, since false there makes the window not fullscreenable.
       roundedCorners: process.platform !== "linux",
+      // Each edge of a resizable window is a handle that the user can drag. macOS keeps the library's default
+      resizable: process.platform === "darwin",
       width: 800,
       height: 600,
       webPreferences: {
@@ -193,6 +196,7 @@ export class OverlayWindow {
     this.overlayKey = settings.overlayKey;
     this.poeWindow.attach(this.window, settings.windowTitle);
     this.hideOverlayOnBlur = settings.hideOverlayOnBlur;
+    if (this.window) this.window.staysVisible = settings.alwaysShowOverlay;
   }
 
   private handleExtraCommands = (
@@ -250,6 +254,11 @@ export class OverlayWindow {
 
   private handlePoeWindowActiveChange = (isActive: boolean) => {
     if (isActive && this.isInteractable) {
+      // The user left the overlay open for another program and is back, so it opens again as they left it
+      if (this.overlayFocus.takeBack()) {
+        this.poeWindow.isActive = false;
+        return;
+      }
       this.isInteractable = false;
     }
     this.server.sendEventTo("broadcast", {
@@ -268,7 +277,7 @@ export class OverlayWindow {
     ) {
       this.showOverlay();
     } else if (this.window.isVisible()) {
-      this.window.hide();
+      this.window.hideFully();
     }
   }
 

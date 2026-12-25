@@ -24,6 +24,7 @@ const COMPUTED_PREFIXES = [
   "controller.button_",
   "filters.tag_",
   "item.mod_",
+  "browser.reason_",
   "item_category.",
   "tips.tip_",
 ];
@@ -86,7 +87,7 @@ describe("the literal keys passed to t()", () => {
   const used = literalKeys();
 
   it("are found in the source", () => {
-    expect(used.get("widget.untitled")?.length).toBe(3);
+    expect(used.get("widget.untitled")?.length).toBe(4);
     expect(used.has("notepad.placeholder")).toBe(true);
   });
 

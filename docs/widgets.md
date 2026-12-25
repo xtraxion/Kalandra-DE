@@ -19,6 +19,8 @@ To return to the game, do one of these:
 - Click the empty area of the overlay. This works while `Clicking on the background focuses the game` is checked in
   Settings, `General`, which is the default.
 
+If you go to another program without closing the overlay, it opens again as you left it when you come back to the game.
+
 ## The main button bar
 
 The main button bar is the widget in the top left corner of the overlay.
@@ -37,43 +39,36 @@ The main button bar is the widget in the top left corner of the overlay.
 - **`Price check (Ctrl + V)`.** Paste item text into this box to price check it, for example text that you copied
   from the game earlier and saved.
 
-A shown widget has no button in the bar, so to close it, use its `hide` button. To change this, click `edit` on
-the bar and turn on the `Show button for active widgets` switch. The bar then also has buttons for the shown
+A shown widget has no button in the bar, so to close it, use its `hide` button. To change this, turn on
+`Keep active widget buttons visible` in Settings, `General`. The bar then also has buttons for the shown
 widgets. The button of a shown widget has a lighter border, and clicking it hides the widget.
 
 ## Widget buttons
 
-Hover over a widget to show its buttons. Not every widget has all four:
+Hover over a widget to show its buttons. Not every widget has all three:
 
 | Widget | Buttons |
 | --- | --- |
-| Stash search, Image strip, Notepad | `hide`, `edit`, `move`, `delete` |
-| Stopwatch | `edit`, `move`, `delete` |
-| XP tracker, Library, Stash prices | `hide`, `edit`, `move` |
-| Item search | `hide`, `move` |
-| Main button bar | `edit`, `move` |
-| Item info, Map check | `hide`, `edit` |
-| Price check, Settings window | none |
+| Stash search, Image strip, Notepad | `hide`, `edit`, `delete` |
+| Stopwatch | `edit`, `delete` |
+| XP tracker, Library, Stash prices, Item info, Map check | `hide`, `edit` |
+| Item search | `hide` |
+| Main button bar, Price check, Settings window | none |
 
 ### Move
 
-Click `move` to start moving the widget. A white square marks its anchor, the point of the widget that stays in
-place when the widget changes size. Drag the white square to move the widget. The dark squares on the corners or
-edges are other anchor points: drag one to move the widget by that point, and it becomes the new anchor. Click
-`move` again to stop moving.
+Drag a widget by its title bar to move it. It stays whole on the screen. The main button bar, the
+[Settings window](/settings) and the [price check](/price-check#title-bar) window move the same way. Item info and Map check have no title bar,
+since they open beside the item.
 
-![A stopwatch with its buttons, with the mouse over move](/reference-images/StopwatchMove.png)
+The XP tracker and the stopwatch can stay on screen over the game, and their title bar shows only while the overlay is open.
 
-![A stopwatch in move mode with the white square in its center](/reference-images/stopwatchbox.png)
-
-![A stash search widget in move mode with dark squares on its corners](/reference-images/otherMove.png)
-
-Kalandra stores the position as a share of the game window's width and height, so a widget keeps its place when the
+Kalandra stores the position of a widget and of the bar as a share of the game window's width and height, so a widget keeps its place when the
 window size changes.
 
 ### Edit
 
-Click `edit` to change a widget. Image strip, Notepad and the main button bar change in place: they show their
+Click `edit` to change a widget. Image strip and Notepad change in place: they show their
 fields in the widget, and you click `edit` again to finish. The other widgets open the Settings window, and a change
 applies when you click `Save`.
 

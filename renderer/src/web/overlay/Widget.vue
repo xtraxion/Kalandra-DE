@@ -1,11 +1,22 @@
 <template>
   <div @mousedown="handleMouseDown">
-    <div
-      :class="[$style.widget, { 'opacity-75': isMoving }]"
-      :style="widgetPosition"
-    >
-      <slot :isEditing="isEditing" :isMoving="isMoving" />
+    <div ref="box" :class="$style.widget" :style="widgetPosition">
       <div
+        v-if="title"
+        :class="[$style.window, { [$style.titled]: !isTitleHidden }]"
+      >
+        <app-title-bar
+          class="shrink-0 cursor-move rounded-t"
+          :class="[$style.title, { invisible: isTitleHidden }]"
+          :title="title"
+          :closable="false"
+          @mousedown="drag"
+        />
+        <slot :isEditing="isEditing" />
+      </div>
+      <slot v-else :isEditing="isEditing" />
+      <div
+        v-if="hideable || !readonly || removable"
         class="absolute px-1"
         :style="actionsPosition"
         style="background: rgba(0, 0, 0, 0.01)"
@@ -22,13 +33,6 @@
             {{ t("widget.edit") }}
           </button>
           <button
-            v-if="moveHandles !== 'none'"
-            @click="toggleMove"
-            :class="[$style.action, { [$style.active]: isMoving }]"
-          >
-            {{ t("widget.move") }}
-          </button>
-          <button
             v-if="removable"
             @mousedown="startRemoveTimer"
             @mouseup="cancelRemoveTimer"
@@ -43,75 +47,16 @@
           </button>
         </div>
       </div>
-      <div v-if="isMoving">
-        <div
-          v-if="isHandleShown('tl')"
-          :class="$style.mover"
-          @mousedown="startMove('tl', $event)"
-          style="left: -0.5rem; top: -0.5rem"
-        ></div>
-        <div
-          v-if="isHandleShown('tc')"
-          :class="$style.mover"
-          @mousedown="startMove('tc', $event)"
-          style="left: calc(50% - 0.5rem); top: -0.5rem"
-        ></div>
-        <div
-          v-if="isHandleShown('tr')"
-          :class="$style.mover"
-          @mousedown="startMove('tr', $event)"
-          style="left: calc(100% - 0.5rem); top: -0.5rem"
-        ></div>
-        <div
-          v-if="isHandleShown('cr')"
-          :class="$style.mover"
-          @mousedown="startMove('cr', $event)"
-          style="left: calc(100% - 0.5rem); top: calc(50% - 0.5rem)"
-        ></div>
-        <div
-          v-if="isHandleShown('br')"
-          :class="$style.mover"
-          @mousedown="startMove('br', $event)"
-          style="left: calc(100% - 0.5rem); top: calc(100% - 0.5rem)"
-        ></div>
-        <div
-          v-if="isHandleShown('bc')"
-          :class="$style.mover"
-          @mousedown="startMove('bc', $event)"
-          style="left: calc(50% - 0.5rem); top: calc(100% - 0.5rem)"
-        ></div>
-        <div
-          v-if="isHandleShown('bl')"
-          :class="$style.mover"
-          @mousedown="startMove('bl', $event)"
-          style="left: -0.5rem; top: calc(100% - 0.5rem)"
-        ></div>
-        <div
-          v-if="isHandleShown('cl')"
-          :class="$style.mover"
-          @mousedown="startMove('cl', $event)"
-          style="left: -0.5rem; top: calc(50% - 0.5rem)"
-        ></div>
-        <div
-          v-if="isHandleShown('cc')"
-          :class="$style.mover"
-          @mousedown="startMove('cc', $event)"
-          style="left: calc(50% - 0.5rem); top: calc(50% - 0.5rem)"
-        ></div>
-      </div>
     </div>
-    <div
-      v-if="isMoving"
-      :class="[$style.mover, $style.active]"
-      :style="moverPosition"
-      @mousedown="startMove(config.anchor.pos, $event)"
-    ></div>
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType, computed, ref } from "vue";
 import { injectWidgetManager } from "@/web/overlay/injections";
+import { dragTitleBar } from "@/web/ui/drag-title-bar";
+import AppTitleBar from "@/web/ui/AppTitlebar.vue";
+import { anchorAfterDrag } from "./drag-widget";
 import { Widget, Anchor } from "./interfaces";
 import { useI18n } from "vue-i18n";
 
@@ -135,14 +80,21 @@ function useRemovable(remove: () => void) {
 }
 
 export default defineComponent({
+  components: { AppTitleBar },
   props: {
     config: {
       type: Object as PropType<Widget & { anchor: Anchor }>,
       required: true,
     },
-    moveHandles: {
-      type: [String, Array] as PropType<string | string[]>,
+    /** The text of the title bar that moves the widget; a widget without one has a place of its own. */
+    title: {
+      type: String,
       default: undefined,
+    },
+    /** For a widget that stays in view while the game is active. */
+    hideTitleInGame: {
+      type: Boolean,
+      default: false,
     },
     readonly: {
       type: Boolean,
@@ -163,15 +115,6 @@ export default defineComponent({
   },
   setup(props) {
     const wm = injectWidgetManager();
-
-    const moverPosition = computed(() => {
-      const { anchor, wmZorder } = props.config;
-      return {
-        "top": `max(0%, min(calc(${anchor.y}% - (1rem/2)), calc(100% - 1rem)))`,
-        "left": `max(0%, min(calc(${anchor.x}% - (1rem/2)), calc(100% - 1rem)))`,
-        "z-index": typeof wmZorder === "number" ? wmZorder : undefined,
-      };
-    });
 
     const widgetPosition = computed(() => {
       const { anchor, wmZorder } = props.config;
@@ -250,52 +193,26 @@ export default defineComponent({
       }
     });
 
-    const shownHandles = computed(() => {
-      if (Array.isArray(props.moveHandles)) {
-        return props.moveHandles;
-      }
-      if (!props.moveHandles) {
-        return ["tl", "tc", "tr", "cr", "br", "bc", "bl", "cl", "cc"];
-      }
-      if (props.moveHandles === "center") {
-        return ["cc"];
-      }
-      if (props.moveHandles === "corners") {
-        return ["tl", "tr", "br", "bl"];
-      }
-      if (props.moveHandles === "top-bottom") {
-        return ["tl", "tc", "tr", "br", "bc", "bl"];
-      }
-      return [];
-    });
+    const box = ref<HTMLElement | null>(null);
 
-    function startMove(pos: string, e: MouseEvent) {
-      props.config.anchor.pos = pos;
-      updatePosition(e);
-      document.addEventListener("mousemove", updatePosition);
-      document.addEventListener("mouseup", endMove);
-
-      function endMove() {
-        document.removeEventListener("mousemove", updatePosition);
-        document.removeEventListener("mouseup", endMove);
-      }
-    }
-
-    function updatePosition(e: MouseEvent) {
-      props.config.anchor.x =
-        Math.min(Math.max(e.clientX / window.innerWidth, 0), 1) * 100;
-      props.config.anchor.y =
-        Math.min(Math.max(e.clientY / window.innerHeight, 0), 1) * 100;
+    /** Moves the widget by its title bar. */
+    function drag(e: MouseEvent) {
+      const from = box.value?.getBoundingClientRect();
+      if (!from) return;
+      dragTitleBar(e, (moved) => {
+        Object.assign(
+          props.config.anchor,
+          anchorAfterDrag(from, moved, wm.size.value),
+        );
+      });
     }
 
     const isEditing = ref(false);
-    const isMoving = ref(false);
 
     const { t } = useI18n();
 
     return {
       t,
-      moverPosition,
       widgetPosition,
       actionsPosition,
       handleMouseDown() {
@@ -303,19 +220,15 @@ export default defineComponent({
           wm.bringToTop(props.config.wmId);
         }
       },
-      startMove,
-      isMoving,
+      box,
+      drag,
       isEditing,
-      isHandleShown(pos: string) {
-        return (
-          props.config.anchor.pos !== pos && shownHandles.value.includes(pos)
-        );
-      },
+      // It keeps its space, so that the widget stays in its place
+      isTitleHidden: computed(() => props.hideTitleInGame && !wm.active.value),
       hide() {
         wm.hide(props.config.wmId);
       },
       toggleEdit() {
-        isMoving.value = false;
         if (props.inlineEdit) {
           isEditing.value = !isEditing.value;
         } else {
@@ -330,10 +243,6 @@ export default defineComponent({
           );
           wm.show(settings.wmId);
         }
-      },
-      toggleMove() {
-        isMoving.value = !isMoving.value;
-        isEditing.value = false;
       },
       ...useRemovable(() => {
         wm.remove(props.config.wmId);
@@ -394,22 +303,26 @@ export default defineComponent({
   }
 }
 
-.mover {
-  position: absolute;
-  width: 1rem;
-  height: 1rem;
-  border: 0.25rem solid rgba(0, 0, 0, 0.6);
-  background: rgba(0, 0, 0, 0.2);
-  cursor: move;
-  user-select: none;
+.window {
+  @apply flex flex-col min-h-0 w-full;
+}
 
-  &.active {
-    position: fixed;
-    border-color: #fff;
-    box-shadow:
-      0 1px 3px 0 rgb(0, 0, 0),
-      0 1px 2px 0 rgb(0, 0, 0);
-  }
+.titled {
+  @apply rounded;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.75),
+    0 1px 2px 0 rgba(0, 0, 0, 0.75);
+}
+
+.titled > :last-child {
+  @apply rounded-t-none;
+  box-shadow: none;
+}
+
+.title {
+  /* A long title does not make the widget wider */
+  width: 0;
+  min-width: 100%;
 }
 </style>
 

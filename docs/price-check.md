@@ -32,7 +32,7 @@ If nothing happens, read [Nothing happens](/nothing-happens). If the window show
 
 ## Title bar
 
-The title bar shows the selected league. Click it to open Settings, **Price check** page, where you change the league.
+The title bar shows the selected league. Click it to open Settings, **Price check** page, where you change the league. Drag it to move the window. Kalandra keeps the place for each side of the screen until it restarts or the screen size changes, and uses the usual place when the window would cover the item.
 The button with two arrows shows how many Exalted Orbs (or Chaos Orbs, see **Primary base currency:** under
 [Settings](#settings)) one Divine Orb costs. Click it for a table that converts 0.1 to 0.9 Divine Orb. A line under
 the title bar names a new version of Kalandra: on the Windows installer and the Linux AppImage once it has downloaded,
@@ -188,8 +188,8 @@ modify it or it has sockets, and for a ring, amulet or jewel that is not unique 
 With **Enable builtin browser** on, **Trade** opens the search in the [built-in browser](/quick-start#terms), and the
 arrow button next to it opens your default browser. With it off, **Trade** opens your default browser. Press the
 overlay key to switch between the built-in browser and the game.
-Your default browser opens the trade site on `pathofexile2.com`. The built-in browser opens the older one on
-`pathofexile.com`, whose sign-in Kalandra's searches use.
+Your default browser opens the trade site on `pathofexile2.com`, and the built-in browser the older one on
+`pathofexile.com`, whose sign-in Kalandra's searches use. It [says why](/failed-load-leagues) if a page does not load.
 
 Requests that Kalandra sends to the trade site use the sign-in of the built-in browser, which is how a
 [private league](/private-leagues) search works. Its requests to other sites, such as its price service, send no
