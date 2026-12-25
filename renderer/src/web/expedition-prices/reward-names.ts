@@ -38,11 +38,12 @@ const DIGIT_LOOKALIKES: Record<string, string> = {
 };
 
 // The edge of a rune can read as a short word before it
-const QUANTITY = /^\s*(?:\S{1,3}\s+)?([\dIl|iOo]{1,3})\s*[xX×]\s*(?=\S)/;
+const QUANTITY =
+  /^\s*(?:\S{1,3}\s+)?([\dIl|iOo]{1,3}(?:\.[\dIl|iOo]{3})*)\s*[xX×]\s*(?=\S)/;
 // A number that reads as something else, such as `DIX` or `'x`, still ends in an x
 const UNREAD_QUANTITY = /^\s*\S{1,3}[xX×]\s+(?=\S)/;
 const BRACKETS = /[([{]([^()[\]{}]*)[)\]}]?\s*$/;
-const GEM_LEVEL = /Level\s+(\S+)\s*$/i;
+const GEM_LEVEL = /(?:Level|Stufe)\s+(\S+)\s*$/i;
 const MIN_NAME_LENGTH = 4;
 const MIN_FUZZY_LENGTH = 6;
 const MAX_LENGTH_DIFFERENCE = 3;
@@ -66,7 +67,7 @@ export function parseReward(line: string): RewardText {
   let quantity: number | null = null;
   const marker = QUANTITY.exec(rest) ?? UNREAD_QUANTITY.exec(rest);
   if (marker) {
-    quantity = readNumber(marker[1] ?? "");
+    quantity = readNumber((marker[1] ?? "").replaceAll(".", ""));
     rest = rest.slice(marker[0].length);
   }
   const colon = rest.indexOf(":");
