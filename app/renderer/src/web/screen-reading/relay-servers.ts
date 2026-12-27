@@ -1,7 +1,4 @@
-import {
-  invalidRelayAddress,
-  relayAddresses,
-} from "@ipc/relay-address";
+import { invalidRelayAddress, relayAddresses } from "@ipc/relay-address";
 
 /** The relay server addresses of the setting, one per line, without the empty lines. */
 export function relayServerAddresses(settings: string): string[] {
