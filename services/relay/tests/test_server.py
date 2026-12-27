@@ -1,128 +1,33 @@
-"""The tests of the relay service.
+"""The tests of the relay server.
 
 They never call the trade site: a fake answers every request.
 """
 
 from __future__ import annotations
 
-import base64
-import http.client
 import json
-import threading
 import unittest
-from typing import TYPE_CHECKING, Any, Self
-from unittest.mock import patch
 
-if TYPE_CHECKING:
-    import urllib.request
-
-from relay_service.server import (
-    TRADE_HOSTS,
-    RelayHandler,
-    decode_body,
-    keep_response_headers,
+from support import (
+    FakeAnswer,
+    FakeOpener,
+    OfflineTestCase,
+    RelayServer,
+    enable_network_guard,
+    raw_request,
+    request_for,
 )
 
-TOKEN = "a-token-1234"  # noqa: S105 - a test value, not a secret
+from relay_service.protocol import decode_body
+from relay_service.server import TRADE_HOSTS
+from relay_service.upstream import keep_response_headers
 
-
-class FakeAnswer:
-    """The answer of the fake trade site."""
-
-    def __init__(self, status: int, headers: dict[str, str], body: bytes) -> None:
-        self.status = status
-        self.headers = headers
-        self._body = body
-
-    def info(self) -> dict[str, str]:
-        return self.headers
-
-    def read(self) -> bytes:
-        return self._body
-
-    def __enter__(self) -> Self:
-        return self
-
-    def __exit__(self, *args: object) -> None:
-        return
-
-
-class FakeTradeSite:
-    """Stands in for the trade site and records what it received."""
-
-    def __init__(self) -> None:
-        self.requests: list[urllib.request.Request] = []
-
-    def __call__(self, request: urllib.request.Request, timeout: int = 0) -> FakeAnswer:  # noqa: ARG002 - the name of the function that calls this
-        self.requests.append(request)
-        body = json.dumps({"id": "query-1", "result": []}).encode()
-        return FakeAnswer(
-            200,
-            {
-                "X-Rate-Limit-Rules": "Ip",
-                "Set-Cookie": "POESESSID=secret",
-                "Content-Type": "application/json",
-            },
-            body,
-        )
-
-
-class RelayServer:
-    """Runs the relay on a port of its own."""
-
-    def __init__(self, token: str = TOKEN) -> None:
-        RelayHandler.token = token
-        RelayHandler.user_agent = "kalandra-test"
-        self.server = __import__("http.server", fromlist=["ThreadingHTTPServer"]).ThreadingHTTPServer(
-            ("127.0.0.1", 0), RelayHandler
-        )
-        self.port = self.server.server_address[1]
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
-
-    def __enter__(self) -> Self:
-        self.thread.start()
-        return self
-
-    def __exit__(self, *args: object) -> None:
-        self.server.shutdown()
-        self.server.server_close()
-
-    def post(self, payload: dict[str, Any], token: str | None = TOKEN) -> tuple[int, dict[str, Any]]:
-        body = json.dumps(payload).encode()
-        headers = {"content-type": "application/json"}
-        if token:
-            headers["x-relay-token"] = token
-        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
-        try:
-            connection.request("POST", "/relay", body=body, headers=headers)
-            response = connection.getresponse()
-            return response.status, json.loads(response.read().decode())
-        finally:
-            connection.close()
-
-
-def request_for(
-    host: str = "www.pathofexile.com",
-    path: str = "/api/trade2/search/Standard",
-    body: str = "{}",
-) -> dict[str, Any]:
-    return {
-        "host": host,
-        "path": path,
-        "method": "POST",
-        "headers": {
-            "accept": "application/json",
-            "content-type": "application/json",
-            "cookie": "POESESSID=GEHEIMTEST",
-            "authorization": "Bearer GEHEIMTEST",
-        },
-        "body": base64.b64encode(body.encode()).decode(),
-    }
+enable_network_guard()
 
 
 class DecodeBodyTest(unittest.TestCase):
     def test_reads_the_body_of_the_request(self) -> None:
-        self.assertEqual(decode_body(base64.b64encode(b"{}").decode()), b"{}")
+        self.assertEqual(decode_body("e30="), b"{}")
 
     def test_ignores_a_body_that_is_not_base64(self) -> None:
         self.assertEqual(decode_body("not base64!"), b"")
@@ -142,42 +47,63 @@ class KeepResponseHeadersTest(unittest.TestCase):
         self.assertEqual(headers, {"X-Rate-Limit-Rules": "Ip", "Retry-After": "30"})
 
 
-class RelayTest(unittest.TestCase):
+class RelayTest(OfflineTestCase):
     def setUp(self) -> None:
-        self.trade_site = FakeTradeSite()
-        self.patcher = patch("relay_service.server.urllib.request.urlopen", self.trade_site)
-        self.patcher.start()
-        self.addCleanup(self.patcher.stop)
+        super().setUp()
+        self.trade_site = FakeOpener()
+
+    def relay(self) -> RelayServer:
+        """Starts a relay that answers with the fake trade site."""
+        return RelayServer(opener=self.trade_site)
 
     def test_answers_the_health_check(self) -> None:
-        with RelayServer() as relay:
-            connection = http.client.HTTPConnection("127.0.0.1", relay.port, timeout=10)
-            try:
-                connection.request("GET", "/health")
-                response = connection.getresponse()
-                self.assertEqual(response.status, 200)
-                self.assertEqual(json.loads(response.read().decode()), {"ok": True})
-            finally:
-                connection.close()
+        with self.relay() as relay:
+            status, answer = relay.get()
+        self.assertEqual(status, 200)
+        self.assertEqual(answer, {"ok": True})
 
     def test_rejects_a_request_without_the_token(self) -> None:
-        with RelayServer() as relay:
+        with self.relay() as relay:
             status, _ = relay.post(request_for(), token=None)
             self.assertEqual(status, 403)
         self.assertEqual(self.trade_site.requests, [])
 
+    def test_rejects_a_request_with_a_wrong_token(self) -> None:
+        with self.relay() as relay:
+            status, _ = relay.post(request_for(), token="another-token")  # noqa: S106 - a test value, not a secret
+            self.assertEqual(status, 403)
+        self.assertEqual(self.trade_site.requests, [])
+
     def test_rejects_a_request_for_another_host(self) -> None:
-        with RelayServer() as relay:
+        with self.relay() as relay:
             status, _ = relay.post(request_for(host="example.com"))
             self.assertEqual(status, 403)
 
     def test_rejects_a_request_for_another_path(self) -> None:
-        with RelayServer() as relay:
+        with self.relay() as relay:
             status, _ = relay.post(request_for(path="/api/leagues"))
             self.assertEqual(status, 403)
 
+    def test_rejects_a_request_for_a_path_that_walks_up(self) -> None:
+        with self.relay() as relay:
+            status, _ = relay.post(request_for(path="/api/trade2/../../admin"))
+            self.assertEqual(status, 403)
+
+    def test_rejects_a_request_with_a_method_it_does_not_use(self) -> None:
+        with self.relay() as relay:
+            status, _ = relay.post(request_for(method="DELETE"))
+            self.assertEqual(status, 403)
+
+    def test_rejects_a_request_with_a_body_that_is_not_base64(self) -> None:
+        payload = request_for()
+        payload["body"] = "not base64!"
+        with self.relay() as relay:
+            status, _ = relay.post(payload)
+            self.assertEqual(status, 400)
+        self.assertEqual(self.trade_site.requests, [])
+
     def test_forwards_the_request_and_answers_with_the_rate_limits(self) -> None:
-        with RelayServer() as relay:
+        with self.relay() as relay:
             status, answer = relay.post(request_for())
         self.assertEqual(status, 200)
         self.assertEqual(answer["status"], 200)
@@ -186,7 +112,7 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(json.loads(answer["body"])["id"], "query-1")
 
     def test_passes_no_session_data_on(self) -> None:
-        with RelayServer() as relay:
+        with self.relay() as relay:
             relay.post(request_for())
         sent = self.trade_site.requests[0]
         names = {name.lower() for name in sent.headers}
@@ -194,11 +120,73 @@ class RelayTest(unittest.TestCase):
         self.assertNotIn("authorization", names)
 
     def test_sends_the_body_of_the_request_to_the_trade_site(self) -> None:
-        with RelayServer() as relay:
+        with self.relay() as relay:
             relay.post(request_for(body='{"query":{}}'))
         sent = self.trade_site.requests[0]
         self.assertEqual(sent.data, b'{"query":{}}')
         self.assertEqual(sent.get_full_url(), "https://www.pathofexile.com/api/trade2/search/Standard")
+
+    def test_closes_the_answer_of_the_trade_site(self) -> None:
+        with self.relay() as relay:
+            relay.post(request_for())
+        self.assertTrue(self.trade_site.sent[0].closed)
+
+    def test_answers_with_the_rate_limits_of_a_429(self) -> None:
+        opener = FakeOpener()
+        opener.answers = [
+            FakeAnswer(429, {"X-Rate-Limit-Rules": "Ip", "Retry-After": "30"}, b'{"error":"rate limited"}')
+        ]
+        with RelayServer(opener=opener) as relay:
+            status, answer = relay.post(request_for())
+        self.assertEqual(status, 429)
+        self.assertEqual(answer["status"], 429)
+        self.assertEqual(answer["headers"]["X-Rate-Limit-Rules"], "Ip")
+        self.assertEqual(answer["headers"]["Retry-After"], "30")
+
+    def test_answers_502_when_the_trade_site_answers_with_a_redirect(self) -> None:
+        opener = FakeOpener()
+        opener.answers = [FakeAnswer(302, {"Location": "https://example.com/"}, b"")]
+        with RelayServer(opener=opener) as relay:
+            status, answer = relay.post(request_for())
+        self.assertEqual(status, 502)
+        self.assertEqual(answer["status"], 502)
+
+
+class RequestLengthTest(OfflineTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.trade_site = FakeOpener()
+
+    def answer_of(self, head: str) -> str:
+        """Sends a request with the given head to the relay and reads the answer."""
+        with RelayServer(opener=self.trade_site) as relay:
+            return raw_request(relay.port, head.encode())
+
+    def test_refuses_a_request_without_a_content_length(self) -> None:
+        answer = self.answer_of("POST /relay HTTP/1.1\r\nHost: relay\r\n\r\n")
+        self.assertIn("411", answer.split("\r\n")[0])
+
+    def test_refuses_a_request_with_a_length_that_is_not_a_number(self) -> None:
+        answer = self.answer_of("POST /relay HTTP/1.1\r\nHost: relay\r\nContent-Length: abc\r\n\r\n")
+        self.assertIn("400", answer.split("\r\n")[0])
+
+    def test_refuses_a_request_with_a_negative_length(self) -> None:
+        answer = self.answer_of("POST /relay HTTP/1.1\r\nHost: relay\r\nContent-Length: -1\r\n\r\n")
+        self.assertIn("400", answer.split("\r\n")[0])
+
+    def test_refuses_a_request_with_a_transfer_encoding(self) -> None:
+        answer = self.answer_of(
+            "POST /relay HTTP/1.1\r\nHost: relay\r\nTransfer-Encoding: chunked\r\nContent-Length: 2\r\n\r\n"
+        )
+        self.assertIn("400", answer.split("\r\n")[0])
+
+    def test_refuses_a_request_with_a_body_that_is_too_large(self) -> None:
+        answer = self.answer_of("POST /relay HTTP/1.1\r\nHost: relay\r\nContent-Length: 9000000\r\n\r\n")
+        self.assertIn("413", answer.split("\r\n")[0])
+
+    def test_refuses_a_method_it_does_not_use(self) -> None:
+        answer = self.answer_of("PUT /relay HTTP/1.1\r\nHost: relay\r\nContent-Length: 0\r\n\r\n")
+        self.assertIn("405", answer.split("\r\n")[0])
 
 
 class TradeHostsTest(unittest.TestCase):
