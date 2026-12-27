@@ -25,13 +25,13 @@ export default defineConfig({
     downloadVersion: process.env.DOWNLOAD_VERSION,
     macVersion: process.env.MAC_VERSION,
     github: {
-      releasesUrl: 'https://github.com/davidcristian/Kalandra/releases'
+      releasesUrl: 'https://github.com/xtraxion/Kalandra-DE/releases'
     },
     socialLinks: [
       {
         text: 'GitHub',
         color: '#181717',
-        link: 'https://github.com/davidcristian/Kalandra'
+        link: 'https://github.com/xtraxion/Kalandra-DE'
       }
     ],
     sidebar: [

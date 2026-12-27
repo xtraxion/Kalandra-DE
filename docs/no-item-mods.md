@@ -12,4 +12,4 @@ own line in braces, such as `{ Suffix Modifier "of the Sniper" (Tier: 1) }`. The
 an item with `Ctrl + C`, the keys that Kalandra presses.
 
 Copy the item yourself as [No item text found](/nothing-happens#no-item-text-found) describes. If the pasted text has no
-modifier lines in braces, [open an issue](https://github.com/davidcristian/Kalandra/issues) with that text.
+modifier lines in braces, [open an issue](https://github.com/xtraxion/Kalandra-DE/issues) with that text.

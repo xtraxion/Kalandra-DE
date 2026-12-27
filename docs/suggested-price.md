@@ -95,7 +95,7 @@ value was typically 20 to 35% off, and with fewer than 6 sellers it was mostly t
 
 The value is experimental and should not be fully trusted. When it looks wrong, or the wrong modifiers are selected, click
 **Open an issue** on the **Estimated value** or the **Price overlay** settings page. It opens a
-[form on GitHub](https://github.com/davidcristian/Kalandra/issues/new?template=wrong-estimate.yml) that asks for the item text, the
+[form on GitHub](https://github.com/xtraxion/Kalandra-DE/issues/new?template=wrong-estimate.yml) that asks for the item text, the
 estimate that Kalandra showed and the one you expected.
 
 ## Limits

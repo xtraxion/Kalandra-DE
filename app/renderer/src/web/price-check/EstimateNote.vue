@@ -14,7 +14,7 @@ import { Host } from "@/web/background/IPC";
 import { useI18nNs } from "@/web/i18n";
 
 const FORM =
-  "https://github.com/davidcristian/Kalandra/issues/new?template=wrong-estimate.yml";
+  "https://github.com/xtraxion/Kalandra-DE/issues/new?template=wrong-estimate.yml";
 
 /** The box that says how far to trust the estimated value, and opens the issue form for a wrong one. */
 export default defineComponent({

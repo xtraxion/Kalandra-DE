@@ -26,6 +26,6 @@ check: a page that tells people from automated programs.
 
 [Failed to load leagues](/failed-load-leagues) describes the same bot check when it blocks the list of leagues.
 
-If the error stays while the trade site works in your browser, [open an issue](https://github.com/davidcristian/Kalandra/issues)
+If the error stays while the trade site works in your browser, [open an issue](https://github.com/xtraxion/Kalandra-DE/issues)
 with the full error text and the lines from the **Debug** settings page
 ([Where can I find the logs?](/faq#where-can-i-find-the-logs)).

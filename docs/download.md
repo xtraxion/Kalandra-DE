@@ -11,7 +11,7 @@ const macVersion = theme.value.macVersion ?? version
 </script>
 
 Download Kalandra only from this page or from the
-[releases page on GitHub](https://github.com/davidcristian/Kalandra/releases). A copy from any other site can
+[releases page on GitHub](https://github.com/xtraxion/Kalandra-DE/releases). A copy from any other site can
 contain malware.
 
 | Download | Updates itself |
@@ -22,7 +22,7 @@ contain malware.
 | <a :href="`${theme.github.releasesUrl}/download/v${macVersion}/Kalandra-${macVersion}-universal.dmg`">macOS 13 or later (dmg)</a> | No |
 
 These links download version {{ version }}, and version {{ macVersion }} for macOS, whose file is added some time after the
-others. The [releases page](https://github.com/davidcristian/Kalandra/releases) lists every published version.
+others. The [releases page](https://github.com/xtraxion/Kalandra-DE/releases) lists every published version.
 
 The portable download runs without being installed. It starts slower than an installed copy because it unpacks
 itself on each start. The macOS file is a universal build that runs on both Intel and Apple silicon Macs.
