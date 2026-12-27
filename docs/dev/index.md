@@ -75,6 +75,7 @@ fails.
 | [game-data-update.md](runbooks/game-data-update.md) | Rebuilds `stats.ndjson`, `items.ndjson` and `client_strings.js` for a game patch with `gamedata`, checks the diff before the commit, and writes the index files again |
 | [in-game-check.md](runbooks/in-game-check.md) | Checks the behavior that needs the game on Windows: the overlay and its key, clipboard capture, the price check keys, chat commands, stash tab scrolling, `Client.txt`, stash prices and Expedition prices, each with its keys and log lines |
 | [price-service-deploy.md](runbooks/price-service-deploy.md) | Runs `services/prices/` with Docker Compose so that `kalandra.ashoal.com/prices/` serves its files, checks it with `curl`, backs up the price history, and fixes an unhealthy service, failed leagues or missing prices |
+| [relay-server.md](runbooks/relay-server.md) | Runs `services/relay/` as a systemd service, points the setting "Relay server" of the app at it, checks it with `curl` and the log, and fixes a relay that gives no answer |
 | [release.md](runbooks/release.md) | Releases a version: how the Build workflow uploads only into a draft release, the five version places, the steps from the draft to the published release, and the failures |
 
 ## Backlog

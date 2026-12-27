@@ -85,14 +85,14 @@ repos:
     hooks:
     -   id: ruff-check
         args: [--fix]
-        files: ^(services/prices|tools/scripts)/
+        files: ^(services/prices|services/relay|tools/scripts)/
     -   id: ruff-format
-        files: ^(services/prices|tools/scripts)/
+        files: ^(services/prices|services/relay|tools/scripts)/
 -   repo: https://github.com/RobertCraigie/pyright-python
     rev: v1.1.414
     hooks:
     -   id: pyright
-        files: ^(services/prices/|tools/scripts/|pyrightconfig\.json$)
+        files: ^(services/prices/|services/relay/|tools/scripts/|pyrightconfig\.json$)
         pass_filenames: false
 -   repo: local
     hooks:

@@ -4,7 +4,7 @@ import sys
 from collections.abc import Iterable
 from typing import NamedTuple
 
-JOBS = ("renderer", "main", "price_service", "scripts", "docs", "gamedata")
+JOBS = ("renderer", "main", "price_service", "relay_service", "scripts", "docs", "gamedata")
 ALL = frozenset(JOBS)
 NONE: frozenset[str] = frozenset()
 
@@ -29,6 +29,7 @@ RULES = (
     Rule("app/renderer/public/data/namespaceMap.json", frozenset({"renderer", "price_service"})),
     Rule("services/prices/tests/fixtures/", frozenset({"renderer", "price_service"})),
     Rule("services/prices/", frozenset({"price_service"})),
+    Rule("services/relay/", frozenset({"relay_service"})),
     # test_client_string_data.py and test_urls.py in tools/gamedata/ read these two renderer files.
     Rule("app/renderer/src/assets/data/interfaces.ts", frozenset({"renderer", "gamedata"})),
     Rule("app/renderer/src/web/trade-host.ts", frozenset({"renderer", "gamedata"})),
