@@ -14,7 +14,7 @@ import {
 const electron = vi.hoisted(() => ({ forwarded: [] as string[] }));
 const https = vi.hoisted(() => ({
   sent: [] as string[],
-  failing: "" as string,
+  failing: "",
 }));
 
 // net.request answers every request with the options it was given, in place of the remote host
