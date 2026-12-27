@@ -93,6 +93,50 @@ describe("the Price overlay page", () => {
   });
 });
 
+describe("the Relay server setting", () => {
+  it("writes the addresses the user enters into the config", async () => {
+    const { model } = await render<
+      ComponentPublicInstance & { relayServers: string }
+    >(PriceOverlay, "relayServers");
+
+    model.relayServers = "https://relay.example.com";
+
+    expect(AppConfig().relayServers).toBe("https://relay.example.com");
+  });
+
+  it("says which address is not an HTTPS address", async () => {
+    setupTests({
+      relayServers: "https://relay.example.com\nhttp://second.example.com",
+      widgets: [
+        priceCheckWidgetMock({ suggestedPrice: true }),
+        Object.assign(stashPricesDefault(), { wmId: 3 }),
+      ],
+    });
+    const app = createSSRApp(PriceOverlay, { config: AppConfig() }).use(plugin);
+    const html = await renderToString(app);
+
+    expect(html).toContain("Relay server");
+    expect(html).toContain(
+      "This address cannot be used as a relay server: http://second.example.com",
+    );
+  });
+
+  it("says nothing when every address is an HTTPS address", async () => {
+    setupTests({
+      relayServers: "https://relay.example.com",
+      widgets: [
+        priceCheckWidgetMock({ suggestedPrice: true }),
+        Object.assign(stashPricesDefault(), { wmId: 3 }),
+      ],
+    });
+    const app = createSSRApp(PriceOverlay, { config: AppConfig() }).use(plugin);
+    const html = await renderToString(app);
+
+    expect(html).toContain("Relay server");
+    expect(html).not.toContain("cannot be used as a relay server");
+  });
+});
+
 describe("the game log that the price overlay needs", () => {
   type Box = ComponentPublicInstance & { solve: () => void };
   const NEEDED = "Allow reading of Client.txt";

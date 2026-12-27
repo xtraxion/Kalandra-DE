@@ -130,6 +130,7 @@ const CONFIG: HostConfig = {
   stashCapture: false,
   expeditionPrices: false,
   language: "ko",
+  relayServers: "",
 };
 
 type Switch = {

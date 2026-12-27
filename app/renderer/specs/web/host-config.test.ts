@@ -91,6 +91,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
       stashCapture: false,
       expeditionPrices: true,
       language: "de",
+      relayServers: "",
     } satisfies HostConfig);
   });
 

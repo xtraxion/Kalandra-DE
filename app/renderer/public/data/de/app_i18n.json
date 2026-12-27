@@ -589,7 +589,10 @@
     "log_allow": "Erlauben",
     "log_not_found": "Die Client.txt wurde nicht gefunden. Lege ihren Pfad auf der Seite Allgemein fest.",
     "log_outdated": "Die Client.txt, die Kalandra liest, ist veraltet. Lege den Pfad der aktuellen auf der Seite Allgemein fest.",
-    "log_open_general": "Allgemein öffnen"
+    "log_open_general": "Allgemein öffnen",
+    "relay_server": "Relay-Server",
+    "relay_server_note": "Die HTTPS-Adressen der Relay-Server, eine pro Zeile.",
+    "relay_server_invalid": "Diese Adresse kann kein Relay-Server sein: {address}"
   },
   "screen_reading": {
     "key": "Preise anzeigen / ausblenden",
