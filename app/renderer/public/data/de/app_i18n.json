@@ -379,7 +379,10 @@
     "title": "Ratenlimit",
     "policy": "Richtlinie: {0}",
     "rule": "{0} / {1} in {2}s",
-    "queue": "(Warteschlange: {0})"
+    "queue": "(Warteschlange: {0})",
+    "policy_search": "Handelssuche",
+    "policy_exchange": "Mengenhandel",
+    "policy_fetch": "Angebotsabfrage"
   },
   "settings": {
     "title": "Einstellungen - Kalandra",
@@ -439,7 +442,8 @@
     "hide_overlay_on_blur_hint": "Das kann auf manchen Systemen die Leistung verbessern, kann aber auch Flackern verursachen.",
     "import_ee2": "Einstellungen aus Exiled Exchange 2 importieren",
     "import_loaded": "Klicke zum Übernehmen auf Speichern",
-    "import_failed": "Fehlgeschlagen, siehe Debug"
+    "import_failed": "Fehlgeschlagen, siehe Debug",
+    "ee2_thanks": "Und danke an Kvan7, dem Maintainer von Exiled Exchange 2."
   },
   "price_check": {
     "name": "Preisprüfung",
@@ -601,7 +605,9 @@
     "failed": "Konnte den Bildschirm nicht lesen: {error}",
     "press_remnant": "Drücke {key} an einem Überrest, um die Preise zu zeigen",
     "stash_reminder": "Mich an die Tastenkombination in meinem Versteck erinnern",
-    "remnant_reminder": "Mich an die Tastenkombination in Logbüchern erinnern"
+    "remnant_reminder": "Mich an die Tastenkombination in Logbüchern erinnern",
+    "blocked": "Die Handelsseite hat die Lager- und Expeditions-Preisprüfungen blockiert.",
+    "blocked_try_alternative": "Die Handelsseite hat die Lager- und Expeditions-Preisprüfungen blockiert. Nutze auf der Seite Preis-Overlay \"Alternative Lager- und Expeditions-Preisprüfung nutzen\"."
   },
   "stash_prices": {
     "name": "Stash-Preise",

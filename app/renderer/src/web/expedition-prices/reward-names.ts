@@ -45,6 +45,11 @@ const DIGIT_LOOKALIKES: Record<string, string> = {
 };
 const DIGIT = String.raw`[\dIl|iOoЗОо]`;
 
+/**
+ * The digits of a quantity, whose thousands a German client groups with dots, as in `1.000x`.
+ */
+const QUANTITY_DIGITS = String.raw`${DIGIT}{1,3}(?:\.${DIGIT}{3})*`;
+
 /** Where a row has its quantity: `unread` finds one that is no number, such as `DIX` or `'x`, which still ends in an x. */
 interface QuantityPlace {
   read: RegExp;
@@ -55,14 +60,16 @@ interface QuantityPlace {
 const QUANTITY_FIRST: Partial<Record<string, QuantityPlace>> = {
   "x": {
     // The edge of a rune can read as a short word before it
-    read: new RegExp(`^(?:\\S{1,3}\\s+)?(${DIGIT}{1,3})\\s*[xX×]\\s*(?=\\S)`),
+    read: new RegExp(
+      `^(?:\\S{1,3}\\s+)?(${QUANTITY_DIGITS})\\s*[xX×]\\s*(?=\\S)`,
+    ),
     unread: /^\S{1,3}[xX×]\s+(?=\S)/,
   },
   "": { read: new RegExp(`^(${DIGIT}{1,3})\\s+(?=\\S)`) },
 };
 const QUANTITY_LAST: Partial<Record<string, QuantityPlace>> = {
   "x": {
-    read: new RegExp(`\\s[xX×]\\s*(${DIGIT}{1,3})$`),
+    read: new RegExp(`\\s[xX×]\\s*(${QUANTITY_DIGITS})$`),
     unread: /\s[x×]\S{1,2}$/,
   },
   "()": {
@@ -142,7 +149,8 @@ function cutQuantity(
   const found = read ?? place?.unread?.exec(line);
   if (!found) return { quantity: null, rest: line };
   return {
-    quantity: read ? readNumber(read[1]) : null,
+    // A German client groups the thousands of a quantity with dots, as in `1.000x`
+    quantity: read ? readNumber(read[1].replaceAll(".", "")) : null,
     rest: line.replace(found[0], "").trim(),
   };
 }
