@@ -16,6 +16,7 @@ export interface HostConfig {
   stashCapture: boolean;
   expeditionPrices: boolean;
   language: string;
+  relayServers: string;
 }
 
 export interface ShortcutAction {
