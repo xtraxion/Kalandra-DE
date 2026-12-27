@@ -188,7 +188,9 @@ export async function forwardRelay(
     }
   }
   res.writeHead(status, safeHeaders);
-  res.end(status === 204 || status === 205 || status === 304 ? "" : responseBody);
+  res.end(
+    status === 204 || status === 205 || status === 304 ? "" : responseBody,
+  );
   return true;
 }
 
