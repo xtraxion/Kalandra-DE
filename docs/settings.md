@@ -141,7 +141,7 @@ since the price overlay needs it too.
 | **Enable price overlay** | Off | Turns on the prices over the game. The first time, it turns on the stash, Expedition and Ritual prices, and you can turn off each of them on its own page. It needs **Allow reading of Client.txt file** and the estimated value. While it is off, their switches do nothing. |
 | **Show button above the XP bar** | On, **Left** | Does the same as the hotkey with a click. **Left** and **Right** choose the side of the Ritual tribute it is on. |
 | **Use alternative Stash / Expedition price checking** | Off | Prices only the items and gems you click. See [Stash prices](/stash-prices#price-items-one-by-one) and [Expedition prices](/expedition-prices#search-the-gems-one-by-one). |
-| **Relay server** | Empty | The HTTPS addresses of the relay servers, one per line. An address that is not an HTTPS address is reported below the field. |
+| **Relay server** | Empty | The addresses of the relay servers, one per line. A relay in a private network may use `http`, every other relay needs `https`. An address that the app cannot use is reported below the field. A path of `/relay/<token>` gives the relay the token it asks for. |
 
 - **Stash prices** has the settings of the [stash prices](/stash-prices#settings).
 - **Expedition prices** turns the [Expedition prices](/expedition-prices) on or off, and sets whether
