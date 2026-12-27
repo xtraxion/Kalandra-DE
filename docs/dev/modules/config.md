@@ -18,7 +18,7 @@ old one and keep that file, so a saved config must survive every update: this is
   `showAttachNotification`, `commands` (each with `text`, `hotkey` and `send`), `clientLog`,
   `windowTitle`, `logKeys`, `alternativePricing`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
   `widgets`, `logItems` (whether the Library widget can write items to a CSV file), `exactGemLevels`,
-  `tipsFrequency` (a `TipsFrequency`), `readClientLog` and `relayServers` (the HTTPS addresses of the relay servers, one per line).
+  `tipsFrequency` (a `TipsFrequency`), `readClientLog` and `relayServers` (the addresses of the relay servers, one per line).
 - `defaultConfig()` returns a new default config with `configVersion` 73. Among its defaults: `overlayKey` is
   `Shift + Space`, `windowTitle` is `Path of Exile 2`, `language` is `en`, `realm` is `pc-ggg`, `fontSize` is 16,
   `stashScroll`, `restoreClipboard` and `autoSaveSettings` are true, and `alwaysShowOverlay`, `hideOverlayOnBlur`, `readClientLog` and `logItems` are false.

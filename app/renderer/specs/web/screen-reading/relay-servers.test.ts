@@ -26,8 +26,12 @@ describe("relayServerAddresses", () => {
 describe("invalidRelayServer", () => {
   it.each([
     ["https://relay.example.com"],
-    ["https://relay.example.com/path"],
     ["https://relay.example.com:8443"],
+    ["https://relay.example.com/relay"],
+    ["https://relay.example.com/relay/a-token-1234"],
+    ["http://192.168.111.24:8788"],
+    ["192.168.111.24:8788"],
+    ["http://relay.local:8788"],
     ["https://one.example.com\nhttps://two.example.com"],
   ])("accepts %j", (settings) => {
     expect(invalidRelayServer(settings)).toBeUndefined();
@@ -41,6 +45,8 @@ describe("invalidRelayServer", () => {
     ["https://relay.example.com?key=value"],
     ["https://relay.example.com#part"],
     ["ftp://relay.example.com"],
+    ["https://relay.example.com/other"],
+    ["https://relay.example.com/relay/a token"],
   ])("names the address of %j that it cannot use", (settings) => {
     expect(invalidRelayServer(settings)).toBe(settings);
   });
