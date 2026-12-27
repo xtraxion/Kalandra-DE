@@ -11,10 +11,22 @@ export interface RelayAddress {
 const PRIVATE_HOST_SUFFIXES = [".local", ".lan", ".home.arpa"];
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{12,128}$/;
 
+/** Whether the host is an IPv6 address of the local network. */
+function isPrivateIpv6(host: string): boolean {
+  const address = host.toLowerCase();
+  if (address === "::1" || address === "::") return true;
+  // fc00::/7 holds the addresses that a local network gives itself
+  if (/^f[cd][0-9a-f]{2}:/.test(address)) return true;
+  // fe80::/10 holds the link local addresses
+  if (/^fe[89ab][0-9a-f]:/.test(address)) return true;
+  return false;
+}
+
 /** Whether the host is inside a private network, where a relay without TLS stays in the local network. */
 export function isPrivateHost(host: string): boolean {
   const name = host.toLowerCase().replace(/^\[|\]$/g, "");
   if (name === "localhost") return true;
+  if (name.includes(":")) return isPrivateIpv6(name);
   if (PRIVATE_HOST_SUFFIXES.some((suffix) => name.endsWith(suffix)))
     return true;
   const parts = name.split(".");
@@ -24,6 +36,7 @@ export function isPrivateHost(host: string): boolean {
   if (numbers.some((number) => number > 255)) return false;
   const [first, second] = numbers;
   if (first === 10 || first === 127) return true;
+  if (first === 100 && second >= 64 && second <= 127) return true;
   if (first === 192 && second === 168) return true;
   if (first === 172 && second >= 16 && second <= 31) return true;
   if (first === 169 && second === 254) return true;
