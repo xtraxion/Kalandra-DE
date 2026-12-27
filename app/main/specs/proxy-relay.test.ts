@@ -12,7 +12,10 @@ import {
 } from "vitest";
 
 const electron = vi.hoisted(() => ({ forwarded: [] as string[] }));
-const https = vi.hoisted(() => ({ sent: [] as string[] }));
+const https = vi.hoisted(() => ({
+  sent: [] as string[],
+  failing: "" as string,
+}));
 
 // net.request answers every request with the options it was given, in place of the remote host
 vi.mock("electron", async () => {
@@ -68,6 +71,10 @@ vi.mock("https", async () => {
       });
       outgoing.on("finish", () => {
         https.sent.push(body);
+        if (https.failing === endpoint) {
+          outgoing.emit("error", new Error("Relay unreachable"));
+          return;
+        }
         const head = { statusCode: 200, headers: {} };
         done(
           Object.assign(
@@ -147,6 +154,7 @@ beforeAll(async () => {
 beforeEach(() => {
   electron.forwarded.length = 0;
   https.sent.length = 0;
+  https.failing = "";
   events.setRelayServers("");
 });
 
@@ -196,6 +204,24 @@ describe("the /proxy route with a relay", () => {
 
   it("answers 502 when the relay address is invalid", async () => {
     events.setRelayServers("http://relay.one:8788/relay");
+    const reply = await get(port, searchPath, { [PROXY_HEADER]: "1" });
+    expect(reply.status).toBe(502);
+    expect(electron.forwarded).toEqual([]);
+  });
+
+  it("uses the second relay when the first one gives no answer", async () => {
+    events.setRelayServers("https://relay.one:8788\nhttps://relay.two:8788");
+    https.failing = "https://relay.one:8788/relay";
+    const reply = await get(port, searchPath, { [PROXY_HEADER]: "1" });
+    expect(reply.status).toBe(200);
+    expect(reply.body).toBe('{"id":"from-the-relay"}');
+    expect(https.sent).toHaveLength(2);
+    expect(electron.forwarded).toEqual([]);
+  });
+
+  it("answers 502 when no relay gives an answer", async () => {
+    events.setRelayServers("https://relay.one:8788");
+    https.failing = "https://relay.one:8788/relay";
     const reply = await get(port, searchPath, { [PROXY_HEADER]: "1" });
     expect(reply.status).toBe(502);
     expect(electron.forwarded).toEqual([]);

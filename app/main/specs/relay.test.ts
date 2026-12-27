@@ -2,7 +2,10 @@ import type { OutgoingHttpHeaders } from "http";
 import { describe, expect, it } from "vitest";
 import {
   forwardRelay,
-  relayEndpoint,
+  forwardThroughRelays,
+  readRelayPayload,
+  relayTargets,
+  type RelayPayload,
   type RelayRequest,
   type RelayResponse,
 } from "../src/relay";
@@ -47,16 +50,36 @@ class FakeResponse implements RelayResponse {
   };
 }
 
-describe("relayEndpoint", () => {
-  it("returns undefined for empty settings", () => {
-    expect(relayEndpoint("")).toBeUndefined();
-    expect(relayEndpoint("   \n  ")).toBeUndefined();
+const PAYLOAD: RelayPayload = {
+  host: "www.pathofexile.com",
+  path: "/api/trade2/search/Standard",
+  method: "GET",
+  headers: {},
+  body: "",
+};
+
+describe("relayTargets", () => {
+  it("returns nothing for empty settings", () => {
+    expect(relayTargets("")).toEqual([]);
+    expect(relayTargets("   \n  ")).toEqual([]);
   });
 
-  it("returns the first address of a list", () => {
+  it("returns every address of the setting in its order", () => {
     expect(
-      relayEndpoint("https://relay.one:8788\nhttps://relay.two:8788"),
-    ).toBe("https://relay.one:8788");
+      relayTargets(
+        "https://relay.one:8788\nhttp://192.168.111.24:8788\nhttps://relay.two:8788",
+      ),
+    ).toEqual([
+      { url: "https://relay.one:8788/relay" },
+      { url: "http://192.168.111.24:8788/relay" },
+      { url: "https://relay.two:8788/relay" },
+    ]);
+  });
+
+  it("takes the token of an address out of the path", () => {
+    expect(relayTargets("https://relay.one:8788/relay/a-token-1234")).toEqual([
+      { url: "https://relay.one:8788/relay", token: "a-token-1234" },
+    ]);
   });
 
   it.each([
@@ -66,67 +89,65 @@ describe("relayEndpoint", () => {
     ["https://relay.one:8788#part"],
     ["not a url"],
   ])("refuses the address %s", (address) => {
-    expect(() => relayEndpoint(address)).toThrow();
+    expect(() => relayTargets(address)).toThrow();
   });
+});
 
-  it("refuses a list whose second address is invalid", () => {
-    expect(() =>
-      relayEndpoint("https://relay.one:8788\nhttp://relay.two:8788"),
-    ).toThrow();
+describe("readRelayPayload", () => {
+  it("leaves the session's cookies out of the request", async () => {
+    const payload = await readRelayPayload(
+      "www.pathofexile.com",
+      "/api/trade2/search/Standard",
+      new FakeRequest(
+        {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "cookie": "POESESSID=secret",
+          "authorization": "Bearer secret",
+        },
+        '{"query":{}}',
+        "POST",
+      ),
+    );
+    expect(payload).toEqual({
+      host: "www.pathofexile.com",
+      path: "/api/trade2/search/Standard",
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "content-type": "application/json",
+      },
+      body: Buffer.from('{"query":{}}').toString("base64"),
+    });
   });
 });
 
 describe("forwardRelay", () => {
-  it("sends the request to the relay without the session's cookies", async () => {
+  it("sends the request to the relay and writes its answer", async () => {
     let sent = "";
-    const request = new FakeRequest(
-      {
-        "accept": "application/json",
-        "content-type": "application/json",
-        "cookie": "POESESSID=secret",
-        "authorization": "Bearer secret",
-      },
-      '{"query":{}}',
-    );
+    let token: string | undefined;
     const response = new FakeResponse();
-    await forwardRelay(
-      "https://relay.one:8788/relay",
-      "www.pathofexile.com",
-      "/api/trade2/search/Standard",
-      request,
+    const answered = await forwardRelay(
+      { url: "https://relay.one:8788/relay", token: "a-token-1234" },
+      PAYLOAD,
       response,
-      async (_endpoint, body) => {
+      async (_endpoint, body, given) => {
         sent = body;
+        token = given;
         return JSON.stringify({ status: 200, headers: {}, body: "{}" });
       },
     );
-    const envelope = JSON.parse(sent) as {
-      host: string;
-      path: string;
-      method: string;
-      headers: Record<string, string>;
-      body: string;
-    };
-    expect(envelope.host).toBe("www.pathofexile.com");
-    expect(envelope.path).toBe("/api/trade2/search/Standard");
-    expect(envelope.method).toBe("GET");
-    expect(envelope.headers).toEqual({
-      "accept": "application/json",
-      "content-type": "application/json",
-    });
-    expect(Buffer.from(envelope.body, "base64").toString()).toBe(
-      '{"query":{}}',
-    );
+    expect(answered).toBe(true);
+    expect(token).toBe("a-token-1234");
+    expect(JSON.parse(sent)).toEqual(PAYLOAD);
     expect(response.status).toBe(200);
   });
 
   it("passes the rate limit headers and the body on", async () => {
     const response = new FakeResponse();
     await forwardRelay(
-      "https://relay.one:8788/relay",
-      "www.pathofexile.com",
-      "/api/trade2/search/Standard",
-      new FakeRequest({ accept: "application/json" }),
+      { url: "https://relay.one:8788/relay" },
+      PAYLOAD,
       response,
       async () =>
         JSON.stringify({
@@ -148,31 +169,69 @@ describe("forwardRelay", () => {
     expect(response.body).toBe('{"id":"abc"}');
   });
 
-  it("answers 502 when the relay is unreachable", async () => {
+  it("gives no answer when the relay is unreachable", async () => {
     const response = new FakeResponse();
-    await forwardRelay(
-      "https://relay.one:8788/relay",
-      "www.pathofexile.com",
-      "/api/trade2/search/Standard",
-      new FakeRequest({}),
+    const answered = await forwardRelay(
+      { url: "https://relay.one:8788/relay" },
+      PAYLOAD,
       response,
       async () => {
         throw new Error("connection refused");
       },
     );
-    expect(response.status).toBe(502);
+    expect(answered).toBe(false);
+    expect(response.status).toBeUndefined();
   });
 
-  it("answers 502 when the relay answers with something else", async () => {
+  it("gives no answer when the relay answers with something else", async () => {
     const response = new FakeResponse();
-    await forwardRelay(
-      "https://relay.one:8788/relay",
-      "www.pathofexile.com",
-      "/api/trade2/search/Standard",
-      new FakeRequest({}),
+    const answered = await forwardRelay(
+      { url: "https://relay.one:8788/relay" },
+      PAYLOAD,
       response,
       async () => "not json",
     );
-    expect(response.status).toBe(502);
+    expect(answered).toBe(false);
+    expect(response.status).toBeUndefined();
+  });
+});
+
+describe("forwardThroughRelays", () => {
+  it("uses the first relay that answers", async () => {
+    const tried: string[] = [];
+    const response = new FakeResponse();
+    const answered = await forwardThroughRelays(
+      [
+        { url: "https://relay.one:8788/relay" },
+        { url: "https://relay.two:8788/relay" },
+      ],
+      PAYLOAD,
+      response,
+      async (endpoint) => {
+        tried.push(endpoint);
+        if (endpoint.includes("relay.one")) throw new Error("unreachable");
+        return JSON.stringify({ status: 200, headers: {}, body: '{"id":"b"}' });
+      },
+    );
+    expect(answered).toBe(true);
+    expect(tried).toEqual([
+      "https://relay.one:8788/relay",
+      "https://relay.two:8788/relay",
+    ]);
+    expect(response.body).toBe('{"id":"b"}');
+  });
+
+  it("gives no answer when every relay fails", async () => {
+    const response = new FakeResponse();
+    const answered = await forwardThroughRelays(
+      [{ url: "https://relay.one:8788/relay" }],
+      PAYLOAD,
+      response,
+      async () => {
+        throw new Error("unreachable");
+      },
+    );
+    expect(answered).toBe(false);
+    expect(response.status).toBeUndefined();
   });
 });

@@ -5,7 +5,7 @@ import { SENDER_HEADER } from "../../ipc/request-sender";
 import type { HostConfig } from "../../ipc/types";
 import type { Logger } from "./RemoteLogger";
 import { userAgentOf } from "./user-agent";
-import { forwardRelay, relayEndpoint } from "./relay";
+import { forwardThroughRelays, readRelayPayload, relayTargets } from "./relay";
 
 /** The source of the host config the proxy reads the relay setting from. */
 export interface RelaySettings {
@@ -70,14 +70,19 @@ export class HttpProxy {
         /^\/api\/trade2\/(search|fetch|exchange)\//.test(path) &&
         relayServers.trim()
       ) {
-        try {
-          const endpoint = relayEndpoint(relayServers);
-          if (!endpoint) throw new Error("Missing relay URL");
-          void forwardRelay(endpoint, host, path, req, res);
-        } catch {
-          res.writeHead(502);
-          res.end();
-        }
+        void (async () => {
+          try {
+            const targets = relayTargets(relayServers);
+            const payload = await readRelayPayload(host, path, req);
+            if (!payload || !targets.length) throw new Error("No relay");
+            if (await forwardThroughRelays(targets, payload, res)) return;
+            res.writeHead(502);
+            res.end();
+          } catch {
+            if (!res.headersSent) res.writeHead(502);
+            res.end();
+          }
+        })();
         return;
       }
 
