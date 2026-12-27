@@ -9,9 +9,15 @@ describe("isPrivateHost", () => {
     "172.31.255.255",
     "127.0.0.1",
     "169.254.1.1",
+    "100.64.0.1",
+    "100.127.255.255",
     "relay.local",
     "relay.lan",
     "localhost",
+    "::1",
+    "[::1]",
+    "fd00::1",
+    "fe80::1",
   ])("counts %s as private", (host) => {
     expect(isPrivateHost(host)).toBe(true);
   });
@@ -22,6 +28,9 @@ describe("isPrivateHost", () => {
     "192.169.0.1",
     "8.8.8.8",
     "relay.example.com",
+    "100.63.0.1",
+    "100.128.0.1",
+    "2001:db8::1",
   ])("counts %s as public", (host) => {
     expect(isPrivateHost(host)).toBe(false);
   });

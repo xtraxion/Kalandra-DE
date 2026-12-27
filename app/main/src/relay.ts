@@ -9,6 +9,8 @@ const MAX_BODY = 2 * 1024 * 1024;
 export interface RelayRequest extends AsyncIterable<Buffer> {
   headers: IncomingHttpHeaders;
   method?: string | undefined;
+  /** Ends the request, so that the answer does not wait for a body that is too large. */
+  destroy?: (() => void) | undefined;
 }
 
 /** The parts of the response the relay writes. */
@@ -85,14 +87,14 @@ export const networkTransport: RelayTransport = async (endpoint, body, token) =>
     outgoing.end(body);
   });
 
-/** The relays of the setting, in the order they stand in it. */
+/** The relays of the setting, in the order they stand in it; the lines the app cannot use are left out. */
 export function relayTargets(settings: string): RelayTarget[] {
   const targets: RelayTarget[] = [];
   for (const line of settings.split(/\r?\n/)) {
     const text = line.trim();
     if (!text) continue;
     const address = parseRelayAddress(text);
-    if (!address) throw new Error("Invalid relay URL");
+    if (!address) continue;
     targets.push(
       address.token
         ? { url: address.url, token: address.token }
@@ -113,7 +115,11 @@ export async function readRelayPayload(
   for await (const chunk of req) {
     const bytes = Buffer.from(chunk as Uint8Array);
     size += bytes.length;
-    if (size > MAX_BODY) return undefined;
+    if (size > MAX_BODY) {
+      // The rest of the body stays in the socket, so the request must end here
+      req.destroy?.();
+      return undefined;
+    }
     chunks.push(bytes);
   }
   const headers: Record<string, string> = {};
@@ -174,7 +180,7 @@ export async function forwardRelay(
   for (const [key, value] of Object.entries(responseHeaders)) {
     const name = key.toLowerCase();
     if (
-      (name.startsWith("x-rate-limit") || name === "retry-after") &&
+      (/^x-rate-limit(?:-[a-z0-9]+)*$/.test(name) || name === "retry-after") &&
       typeof value === "string" &&
       !/[\r\n]/.test(value)
     ) {
@@ -182,7 +188,7 @@ export async function forwardRelay(
     }
   }
   res.writeHead(status, safeHeaders);
-  res.end(responseBody);
+  res.end(status === 204 || status === 205 || status === 304 ? "" : responseBody);
   return true;
 }
 

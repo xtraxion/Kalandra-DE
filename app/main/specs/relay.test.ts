@@ -88,8 +88,19 @@ describe("relayTargets", () => {
     ["https://relay.one:8788?token=1"],
     ["https://relay.one:8788#part"],
     ["not a url"],
-  ])("refuses the address %s", (address) => {
-    expect(() => relayTargets(address)).toThrow();
+  ])("leaves the address %s out", (address) => {
+    expect(relayTargets(address)).toEqual([]);
+  });
+
+  it("uses the lines it can use and leaves the others out", () => {
+    expect(
+      relayTargets(
+        "https://relay.one:8788\nnot a url\nhttps://relay.two:8788",
+      ),
+    ).toEqual([
+      { url: "https://relay.one:8788/relay" },
+      { url: "https://relay.two:8788/relay" },
+    ]);
   });
 });
 
