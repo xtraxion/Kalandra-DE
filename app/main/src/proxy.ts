@@ -2,8 +2,18 @@ import type { HttpRoutes } from "./server";
 import { app, net, session } from "electron";
 import { Readable, Writable } from "stream";
 import { SENDER_HEADER } from "../../ipc/request-sender";
+import type { HostConfig } from "../../ipc/types";
 import type { Logger } from "./RemoteLogger";
 import { userAgentOf } from "./user-agent";
+import { forwardRelay, relayEndpoint } from "./relay";
+
+/** The source of the host config the proxy reads the relay setting from. */
+export interface RelaySettings {
+  onEventAnyClient: (
+    name: "CLIENT->MAIN::update-host-config",
+    cb: (config: HostConfig) => void,
+  ) => void;
+}
 
 // An official trade site gets the session's cookies, which hold the sign-in and the bot check passed in the
 // built-in browser; no other host needs them
@@ -32,7 +42,11 @@ export function isTradeSiteUrl(url: string): boolean {
 
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- the class only adds the proxy route in its constructor
 export class HttpProxy {
-  constructor(routes: HttpRoutes, logger: Logger) {
+  constructor(routes: HttpRoutes, logger: Logger, events?: RelaySettings) {
+    let relayServers = "";
+    events?.onEventAnyClient("CLIENT->MAIN::update-host-config", (config) => {
+      relayServers = config.relayServers;
+    });
     routes.addListener("request", (req, res) => {
       if (!req.url?.startsWith("/proxy/")) return;
       // A page on another site cannot send this header: a fetch that sets it needs a
@@ -49,6 +63,23 @@ export class HttpProxy {
         (entry) => entry.host === host,
       )?.official;
       if (official === undefined) return req.destroy();
+
+      const path = req.url.slice(`/proxy/${host}`.length);
+      if (
+        official &&
+        /^\/api\/trade2\/(search|fetch|exchange)\//.test(path) &&
+        relayServers.trim()
+      ) {
+        try {
+          const endpoint = relayEndpoint(relayServers);
+          if (!endpoint) throw new Error("Missing relay URL");
+          void forwardRelay(endpoint, host, path, req, res);
+        } catch {
+          res.writeHead(502);
+          res.end();
+        }
+        return;
+      }
 
       for (const key in req.headers) {
         if (
