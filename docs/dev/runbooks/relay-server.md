@@ -18,11 +18,14 @@ address. Ask the maintainer before a deploy ([AGENTS.md](../../../AGENTS.md), Sa
 | `POST /relay` without the token of the relay | `403` |
 | `POST /relay` for a host that is not a host of the trade site | `403` |
 | `POST /relay` for a path outside `/api/trade2/` | `403` |
+| `POST /relay` with a body that is not base64 | `400` |
+| `POST /relay` without a `Content-Length`, with a `Transfer-Encoding` or with a length that is too large | `411`, `400` or `413` |
 | `GET /health` | `{"ok": true}` |
 
 The service passes on the headers `accept` and `content-type` and nothing else, so a cookie or a token of the user
 never reaches the trade site. It gives back the rate limit headers of the trade site, so the app can read the limits
-and the user sees the same limits as without a relay.
+and the user sees the same limits as without a relay. It follows no redirect of the trade site, and it closes every
+connection it answers, so a request that it refuses cannot change the next request on the same connection.
 
 ## Setup, once
 
@@ -33,9 +36,12 @@ The service needs Python 3.12 and no other package.
 
    ```bash
    cd /opt/kalandra-relay
-   printf 'RELAY_TOKEN=%s\nRELAY_PORT=8788\n' "$(openssl rand -hex 24)" > relay.env
+   printf 'RELAY_TOKEN=%s\nRELAY_PORT=8788\nRELAY_HOST=192.168.111.24\n' "$(openssl rand -hex 24)" > relay.env
    chmod 600 relay.env
    ```
+
+   `RELAY_HOST` is the address of the machine. Without it the service listens on `127.0.0.1`, so no other machine
+   reaches it.
 
 3. Put the systemd unit in `/etc/systemd/system/kalandra-relay.service`:
 
@@ -62,9 +68,11 @@ The service needs Python 3.12 and no other package.
    systemctl enable --now kalandra-relay.service
    ```
 
-The service listens on all addresses of the machine, so a relay in a private network is reachable from the local
-network. A relay outside the private network needs a reverse proxy that ends TLS, because the app accepts `http` only
-for a host in a private network.
+The service listens on `127.0.0.1` unless `RELAY_HOST` names another address of the machine. A relay in a private
+network needs the address of the machine, so that the other machines of the network reach it. A relay outside the
+private network needs a reverse proxy that ends TLS, because the app accepts `http` only for a host in a private
+network. The service needs the token of `relay.env` on every request and stops without it, so it never runs as an
+open forwarder.
 
 ## Point the app at the relay
 
