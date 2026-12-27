@@ -17,7 +17,7 @@ address. Ask the maintainer before a deploy ([AGENTS.md](../../../AGENTS.md), Sa
 | `POST /relay` with the envelope of the app | the answer of the trade site, as the envelope `{"status": ..., "headers": ..., "body": ...}` |
 | `POST /relay` without the token of the relay | `403` |
 | `POST /relay` for a host that is not a host of the trade site | `403` |
-| `POST /relay` for a path below `/api/trade2/` | `403` |
+| `POST /relay` for a path outside `/api/trade2/` | `403` |
 | `GET /health` | `{"ok": true}` |
 
 The service passes on the headers `accept` and `content-type` and nothing else, so a cookie or a token of the user
@@ -78,10 +78,9 @@ The token of the service stands in the path of the address, and the app sends it
 relay in a private network may use `http`, every other relay needs `https`.
 
 With more than one address in the setting, the app uses the first relay that answers. It goes on to the next relay
-when one gives no answer at all, for example when the machine is off. The rate limits of the trade site belong to the
-address of the relay, so several relays with several addresses raise the throughput of the app. A relay does not
-change the limits of the account of the user, and it does not make the requests anonymous to the operator of the
-machine.
+when one gives no answer at all, for example when the machine is off. The app does not distribute requests across
+relays: another relay is used only when an earlier one does not answer. The rate limits of the trade site depend on the
+rules in its response. A relay does not guarantee anonymity and does not change the rules of the trade site.
 
 ## Check it
 
