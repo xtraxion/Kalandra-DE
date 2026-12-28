@@ -137,6 +137,7 @@ export enum TipsFrequency {
 
 export interface Config {
   configVersion: number;
+  relayServers: string;
   leagueId?: string;
   overlayKey: string;
   overlayBackground: string;
@@ -181,7 +182,8 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 74,
+  configVersion: 75,
+  relayServers: "",
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -921,6 +923,11 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 74;
   }
 
+  if (config.configVersion < 75) {
+    config.relayServers ??= "";
+    config.configVersion = 75;
+  }
+
   return config as Config;
 }
 
@@ -950,5 +957,6 @@ function getConfigForHost(): HostConfig {
     stashCapture: (prices.stash && stashPrices.captureEnabled) || prices.ritual,
     expeditionPrices: prices.expedition,
     language: config.language,
+    relayServers: config.relayServers,
   };
 }

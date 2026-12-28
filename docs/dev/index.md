@@ -34,6 +34,7 @@ the rules for writing, numbering and editing one, including the row each new rec
 | [ADR-0013: Kalandra reads the game window once per key press, and keeps no picture](adr/ADR-0013-game-capture.md) | The rules of Grinding Gear Games allow one reading of the screen per manual key press: main grants the overlay page one capture of the game window for each press, on Windows, and denies every other; the page copies one frame and ends the capture; no timer, log line or click starts a reading; a click, the wheel, `Esc` or another area hides what it showed. |
 | [ADR-0015: The price service keeps a copy of every price file it builds](adr/ADR-0015-price-history.md) | A gzip copy per league and cycle in its own Docker volume, which nginx does not serve; an error or less than 1 GB free skips the copy with a warning and never stops the live files; nothing deletes a copy by itself. |
 | [ADR-0016: The repo root holds one folder per kind of work](adr/ADR-0016-repository-layout.md) | `app/`, `services/` and `tools/`, a name that does not repeat its folder, only files in the root that a tool or a new reader looks for there, the rules of one folder in its own `AGENTS.md`, and one `CLAUDE.md`. |
+| [ADR-0017: The app sends trade requests through the relay the user chooses](adr/ADR-0017-relay-server.md) | The addresses of the relays stand in the price overlay setting, one per line, a line the app cannot use is reported and left out, the app uses the first relay that answers and goes on to the next one only when one gives no answer it can use, a relay that gives none means 502 and no direct path, a request to a relay holds no cookie of the user and keeps the rate limit headers, a relay in a private network may use `http` and every other relay needs `https`, and the service of a relay passes only paths under `/api/trade2/` of the hosts of the trade site. |
 
 ## Contracts
 
@@ -75,6 +76,7 @@ fails.
 | [game-data-update.md](runbooks/game-data-update.md) | Rebuilds `stats.ndjson`, `items.ndjson` and `client_strings.js` for a game patch with `gamedata`, checks the diff before the commit, and writes the index files again |
 | [in-game-check.md](runbooks/in-game-check.md) | Checks the behavior that needs the game on Windows: the overlay and its key, clipboard capture, the price check keys, chat commands, stash tab scrolling, `Client.txt`, stash prices and Expedition prices, each with its keys and log lines |
 | [price-service-deploy.md](runbooks/price-service-deploy.md) | Runs `services/prices/` with Docker Compose so that `kalandra.ashoal.com/prices/` serves its files, checks it with `curl`, backs up the price history, and fixes an unhealthy service, failed leagues or missing prices |
+| [relay-server.md](runbooks/relay-server.md) | Runs `services/relay/` as a systemd service, points the setting "Relay server" of the app at it, checks it with `curl` and the log, and fixes a relay that gives no answer |
 | [release.md](runbooks/release.md) | Releases a version: how the Build workflow uploads only into a draft release, the five version places, the steps from the draft to the published release, and the failures |
 
 ## Backlog

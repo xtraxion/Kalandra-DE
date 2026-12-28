@@ -589,7 +589,10 @@
     "log_allow": "Allow",
     "log_not_found": "Client.txt was not found. Set its path on the General page.",
     "log_outdated": "The Client.txt that Kalandra reads is outdated. Set the path of the current one on the General page.",
-    "log_open_general": "Open General"
+    "log_open_general": "Open General",
+    "relay_server": "Relay server",
+    "relay_server_note": "The addresses of the relay servers, one per line. A relay in a private network may use http, every other relay needs https. The app uses the first relay that answers.",
+    "relay_server_invalid": "This address cannot be used as a relay server: {address}"
   },
   "screen_reading": {
     "key": "Show / hide prices",

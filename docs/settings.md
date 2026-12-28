@@ -141,6 +141,7 @@ since the price overlay needs it too.
 | **Enable price overlay** | Off | Turns on the prices over the game. The first time, it turns on the stash, Expedition and Ritual prices, and you can turn off each of them on its own page. It needs **Allow reading of Client.txt file** and the estimated value. While it is off, their switches do nothing. |
 | **Show button above the XP bar** | On, **Left** | Does the same as the hotkey with a click. **Left** and **Right** choose the side of the Ritual tribute it is on. |
 | **Use alternative Stash / Expedition price checking** | Off | Prices only the items and gems you click. See [Stash prices](/stash-prices#price-items-one-by-one) and [Expedition prices](/expedition-prices#search-the-gems-one-by-one). |
+| **Relay server** | Empty | The addresses of the relay servers, one per line. A relay in a private network may use `http`, every other relay needs `https`. An address that the app cannot use is reported below the field and left out, so the other addresses still work. A path of `/relay/<token>` gives the relay the token it asks for. The app uses the first relay that answers and goes on to the next one when a relay gives no answer. |
 
 - **Stash prices** has the settings of the [stash prices](/stash-prices#settings).
 - **Expedition prices** turns the [Expedition prices](/expedition-prices) on or off, and sets whether
@@ -184,8 +185,8 @@ not load from the trade site. Add the log when you
 ## About
 
 The page shows the version of Kalandra and two links: **Release notes** opens the
-[releases page](https://github.com/davidcristian/Kalandra/releases), and **Report a bug on GitHub** opens the
-[issues page](https://github.com/davidcristian/Kalandra/issues). Below them are the notice that Grinding Gear Games
+[releases page](https://github.com/xtraxion/Kalandra-DE/releases), and **Report a bug on GitHub** opens the
+[issues page](https://github.com/xtraxion/Kalandra-DE/issues). Below them are the notice that Grinding Gear Games
 asks each app to show, and the update status:
 
 - "Last checked: never" before the first check, or "You have the latest version" and the time of the last check,

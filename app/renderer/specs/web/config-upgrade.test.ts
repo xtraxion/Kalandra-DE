@@ -1195,6 +1195,22 @@ describe("upgradeConfig", () => {
       "filter-generator",
     );
   });
+
+  it("adds the relay servers, empty, to a version 74 config", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 74;
+    Reflect.deleteProperty(config, "relayServers");
+
+    expect(upgrade(config).relayServers).toBe("");
+  });
+
+  it("keeps the relay servers a version 74 config has", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 74;
+    config.relayServers = "https://relay.example.com";
+
+    expect(upgrade(config).relayServers).toBe("https://relay.example.com");
+  });
 });
 
 /** Runs the real initConfig() on `config` as the saved file, and returns the config it loads, the lines it logs and the lines it sends to main's log. */

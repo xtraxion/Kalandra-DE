@@ -1,6 +1,7 @@
 {
   "include": [
     "services/prices",
+    "services/relay",
     "tools/scripts"
   ],
   "typeCheckingMode": "strict",
@@ -10,6 +11,12 @@
       "root": "services/prices",
       "extraPaths": [
         "services/prices/tests"
+      ]
+    },
+    {
+      "root": "services/relay",
+      "extraPaths": [
+        "services/relay/tests"
       ]
     },
     {

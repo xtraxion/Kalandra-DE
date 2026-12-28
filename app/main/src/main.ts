@@ -87,7 +87,7 @@ void startWhenReady(
     const poeWindow = new GameWindow();
     const appUpdater = new AppUpdater(eventPipe, logger);
     // eslint-disable-next-line no-new -- the proxy adds its route to the emitter it receives
-    new HttpProxy(httpRoutes, logger);
+    new HttpProxy(httpRoutes, logger, eventPipe);
     addFileUploadRoutes(httpRoutes, logger);
     const fileWriter = new FileWriter(eventPipe, logger);
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger);

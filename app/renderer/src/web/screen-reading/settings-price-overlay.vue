@@ -66,6 +66,24 @@
     <div class="mb-4 italic text-gray-500">
       {{ t("price_overlay.alternative_note") }}
     </div>
+    <div class="mb-4">
+      <label class="mb-1 block">{{ t("price_overlay.relay_server") }}</label>
+      <textarea
+        v-model="relayServers"
+        rows="3"
+        class="rounded bg-gray-900 px-1 py-1 block w-full font-sans resize-y"
+      ></textarea>
+      <div class="italic text-gray-500">
+        {{ t("price_overlay.relay_server_note") }}
+      </div>
+      <div v-if="invalidRelayServer" class="text-red-400">
+        {{
+          t("price_overlay.relay_server_invalid", {
+            address: invalidRelayServer,
+          })
+        }}
+      </div>
+    </div>
   </div>
 </template>
 
@@ -83,6 +101,7 @@ import type { SettingsPage } from "../settings/menu";
 import { configModelValue, configProp } from "../settings/utils";
 import ClientLogBox from "./ClientLogBox.vue";
 import { priceOverlayModel, suggestedPriceModel } from "./price-overlay";
+import { invalidRelayServer } from "./relay-servers";
 
 /** The settings that the stash and the Expedition prices share. */
 export default defineComponent({
@@ -132,6 +151,10 @@ export default defineComponent({
       alternativePricing: configModelValue(
         () => props.config,
         "alternativePricing",
+      ),
+      relayServers: configModelValue(() => props.config, "relayServers"),
+      invalidRelayServer: computed(() =>
+        invalidRelayServer(props.config.relayServers),
       ),
     };
   },

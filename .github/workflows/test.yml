@@ -29,6 +29,7 @@ jobs:
       renderer: ${{ steps.paths.outputs.renderer }}
       main: ${{ steps.paths.outputs.main }}
       price_service: ${{ steps.paths.outputs.price_service }}
+      relay_service: ${{ steps.paths.outputs.relay_service }}
       scripts: ${{ steps.paths.outputs.scripts }}
       docs: ${{ steps.paths.outputs.docs }}
       gamedata: ${{ steps.paths.outputs.gamedata }}
@@ -129,6 +130,20 @@ jobs:
       working-directory: ./services/prices
     - run: python -m coverage report
       working-directory: ./services/prices
+  relay-service:
+    name: Relay service
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.relay_service == 'true') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      with:
+        python-version: '3.12'
+    - run: python -m unittest discover -s tests -v
+      working-directory: ./services/relay
   scripts:
     name: Scripts
     needs: changes

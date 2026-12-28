@@ -38,6 +38,11 @@ STEPS = (
     ),
     Step("price service coverage", "services/prices", (PYTHON, "-m", "coverage", "report")),
     Step(
+        "relay service tests",
+        "services/relay",
+        (PYTHON, "-m", "unittest", "discover", "-s", "tests"),
+    ),
+    Step(
         "script tests", "tools/scripts", (PYTHON, "-m", "coverage", "run", "-m", "unittest", "discover", "-s", "tests")
     ),
     Step("script coverage", "tools/scripts", (PYTHON, "-m", "coverage", "report")),
