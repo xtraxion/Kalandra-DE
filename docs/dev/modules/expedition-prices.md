@@ -7,7 +7,7 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 
 ## Public contract
 
-- `expeditionPrices` of `PriceCheckWidget` (false by default, the `< 49` step) turns it on.
+- `expeditionPrices` of `PriceCheckWidget` (false by default, the `< 49` step) turns it on, with `Config.priceOverlay`.
   `settings-expedition-prices.vue` is its page, under Price overlay. `HostConfig.expeditionPrices`
   lets main grant the picture (`GameCapture`) and read text (`TextReader`).
 - `useExpeditionPrices()` returns `rows`, `read(frame)`, `hide()` and `searchRow(row)`. `rows` has the place of
@@ -18,7 +18,7 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 - `OVERLAY->MAIN::read-text` sends `id` and `image`, a PNG in base64. `MAIN->OVERLAY::text-read` answers with the `id`
   and a `TextReading`: `lines`, each with `text`, `top` and `bottom` in pixels of the image, or `error`.
 
-## The page (`renderer/src/web/expedition-prices/`)
+## The page (`app/renderer/src/web/expedition-prices/`)
 
 - `reward-reader.ts`: `readRewards(frame, viewport, readText)` finds the rows in the frame scaled to a window of 720 lines and
   without a windowed game's title bar, which can be brighter than the paper. It cuts the names out of the same frame at
@@ -36,32 +36,33 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
   space, so the runes stay out. `textOnlyImage()` returns those boxes in gray on white, with the strokes darkened.
 - `read-text.ts` encodes the image and waits up to 20 seconds for main's answer.
 - `reward-names.ts` splits a line into quantity, name and level, and finds the name among the items, uniques and gems
-  of the game data: equal letters first, then the one name with at least 84% equal letters. Two equally close names,
-  an unread level or another level give none.
+  of the game data. The quantity is where the client string `EXPEDITION_REWARD` has `{0}`, such as `{0}x {1}` in English and
+  `{1} ({0})` in Russian. Brackets without a number stay in the name, as in the Japanese `カオスオーブ (上級)`. A name matches with equal letters first, then the one name with at least 84% equal letters. Two equally close names,
+  an unread level, another level, or a word of the game that the close name lacks give none, and so does a name of two items.
 - `reward-price.ts` asks the price file ([renderer-price-check.md](renderer-price-check.md)) with the English name, a
   unique's base as its variant, and `(Level N)` for an uncut gem, and multiplies by the quantity.
-- `gem-pricer.ts`: `createGemPricer()` is the search queue of the stash prices (`createSearchQueue()`) with a gem's name and level as
-  its key. `ask(gem)` adds a gem, and the gems are searched one after another, every 3 seconds at most (`PACE_MS`). Each
+- `gem-pricer.ts`: `createGemPricer()` is the search queue of the stash prices (`createSearchQueue()`) with a gem's name, level and
+  `exactLevel` (`Config.exactGemLevels`) as its key. With it, `searchPrice()` sets the level filter's `min` and `max` to the gem's level. `ask(gem)` adds a gem, and the gems are searched one after another, every 3 seconds at most (`PACE_MS`). Each
   price is kept for an hour, and a failed gem leaves the queue until it is asked for again. `dropQueue()` stops it after
   the running search.
 - `use-gem-pricer.ts` connects it to `searchPrice()` of the [stash prices](renderer-stash-prices.md). It waits while the
   price check is shown, the stash reader checks or the search budget less the reader's searches is reached, and leaves 5
-  requests of each longer window free (`LEFT_FREE`).
+  requests of each longer window free (`LEFT_FREE`). `state.nextSearchAt` is the time of the next search from the pace and
+  from `searchWait()`, the wait for those limits, which `ExpeditionPrices.vue` counts down on the first row that waits (`searchAt`).
 - With `Config.alternativePricing` off, a reading asks for every gem of the panel, and `search` of a row is `queued`,
   `searching`, `budget-reached`, `too-few` or null. With it on, a row is `offer` or `failed` until the user clicks its button in
   `ExpeditionPrices.vue`, and the budget does not count
   ([stash-pricing-mode.md](stash-pricing-mode.md)). `ReadingInput` and `ButtonShield` in main take the click
   ([stash-detection.md](stash-detection.md)).
 
-## Main (`main/src/windowing/`)
+## Main (`app/main/src/windowing/`)
 
 - `TextReader` answers `read-text` on Windows while the setting is on, one image at a time. It starts
   PowerShell with the setting and stops it with the setting, and starts another after a failure. It starts another when
   the app language changes, since the script names the recognizer of that language.
 - `line-program.ts`: `startLineProgram()` runs a program that writes one line for each line it is given.
-- `text-script.ts` is the PowerShell script. `textScript(language)` asks Windows for the recognizer of the app language
-  (`ipc/text-reading.ts` names its tag), or else the one of the user's languages, and writes a line of JSON for each
-  image. It has no double quote, which the Windows command line would need escaped.
+- `text-script.ts` is the PowerShell script. `textScript(language)` asks Windows for the recognizer of
+  `HostConfig.language`, or for the Latin alphabet else for another one with it, and writes a line of JSON for each image. It has no double quote, which the Windows command line would need escaped.
 
 ## Invariants
 
@@ -73,10 +74,10 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 **Dependencies.** The `GameFrame` of the hotkey and `frameMapping()` ([stash-detection.md](stash-detection.md)),
 `usePoeninja()`, and Windows PowerShell 5.1.
 
-**Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads five gray captures of the panel from the game,
-at 998, 1124 and 1440 (both with a controller), 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
+**Tests.** `app/renderer/specs/web/expedition-prices/`: `captures.ts` reads six gray captures of the panel from the game,
+at 998, 1124 and 1440 (both with a controller), 1124 (in German), 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
 `reward-price.test.ts` uses the real game data, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
 trade site of the stash prices, `reward-reader.test.ts` reads whole pictures of the game, `read-text.test.ts` answers as
-main, and `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons. `main/specs/text-reader.test.ts` uses a fake PowerShell, so no test runs the script: check a change of it on
+main, and `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons. `app/main/specs/text-reader.test.ts` uses a fake PowerShell, so no test runs the script: check a change of it on
 Windows with a capture from the specs.

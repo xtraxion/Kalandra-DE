@@ -28,8 +28,7 @@ Try these steps in order when Kalandra does not work. The sections after them co
 8. **Report the problem** if none of this helps: [open an issue](https://github.com/xtraxion/Kalandra-DE/issues)
    on GitHub. Include what you did and what happened, the Kalandra version from the **About** settings page and the
    lines from the **Debug** settings page. If the problem is about an item, also include its text: hover over the item
-   in the game, press `Ctrl + Alt + C` and paste. If you bound the game's advanced item descriptions key to another
-   key, press that key in place of `Alt`.
+   in the game, press `Ctrl + C` and paste.
 
 ## Price check
 
@@ -57,7 +56,7 @@ When the [stash prices](/stash-prices) are not over the items and the price chec
 
 ### A price check sends an old whisper to chat again
 
-Turn off **Restore clipboard** on the **General** settings page. It is off by default. When it is on, Kalandra writes
+Turn off **Restore clipboard** on the **Hotkeys** settings page. When it is on, as in a new install, Kalandra writes
 the previous clipboard text back after each price check, unless that text was item text. If that text is a whisper
 copied from the trade site, a trade tool that watches the clipboard for whispers sends it again.
 
@@ -90,11 +89,13 @@ other desktops are in [an Awakened PoE Trade issue](https://github.com/SnosMe/aw
 
 ### The overlay does not show under Wayland
 
-Players report these fixes:
+Kalandra and the game must both run through XWayland, the part of Wayland that runs X11 programs. Kalandra does so by itself
+in versions newer than 0.28.0. In 0.28.0 and older the hotkeys do nothing under Wayland, and no log line says why: update, or
+add the Electron switch `--ozone-platform=x11`.
+
+When the overlay still does not show, players report these fixes:
 
 - Remove `PROTON_ENABLE_WAYLAND=1` from the game's launch options in Steam.
-- Start Kalandra through XWayland, the part of Wayland that runs X11 programs: add the Electron switch
-  `--ozone-platform=x11`, or set the environment variable `XDG_SESSION_TYPE=x11`.
 - Start Kalandra with `--no-overlay` and use it in a browser.
 
 [Command-line options](/cmd-flags) describes how to add a switch or an option.

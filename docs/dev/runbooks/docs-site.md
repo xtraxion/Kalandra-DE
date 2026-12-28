@@ -5,7 +5,7 @@ The user docs are a VitePress site built from `docs/` and served at
 under the base path `/Kalandra/`. The developer docs in `docs/dev/` are left out of the site and
 read on GitHub ([ADR-0008](../adr/ADR-0008-developer-docs-layout.md)). The prose rules for every
 page are in [AGENTS.md](../../../AGENTS.md#prose). Setting up a machine:
-[DEVELOPING.md](../../../DEVELOPING.md).
+[developing.md](../developing.md).
 
 ## Setup
 
@@ -24,7 +24,7 @@ npm run dev
 `vitepress dev` prints the local address, `http://localhost:5173/Kalandra/` unless port 5173 is in
 use. The renderer's dev server also uses port 5173, and the server started second moves to the
 next free port. Start this one after the renderer's dev server, since main loads only port 5173
-(`main/build/script.mjs`). A page updates when its file is saved.
+(`app/main/build/script.mjs`). A page updates when its file is saved.
 
 ## Build and preview the build
 
@@ -67,8 +67,8 @@ request's checks ([architecture.md](../architecture.md#ci) lists what each workf
    sets `{:` and `}` as the delimiters. Tailwind classes work in pages, because the Tailwind
    `content` list in `docs/package.json` includes `./*.md`.
 6. **Values from the config.** A page reads `themeConfig` values in a `<script setup>` block with
-   `useData()` from `vitepress`. `docs/download.md` builds its download links from `appVersion` this
-   way.
+   `useData()` from `vitepress`. `docs/download.md` builds its download links from `downloadVersion` and
+   `macVersion` this way, which the Docs workflow sets, and from `appVersion` in a local build.
 7. **Links to a developer doc** use the GitHub address,
    `https://github.com/davidcristian/Kalandra/blob/master/docs/dev/<path>`. A relative link or a
    `/dev/` link points at a page that is not built, so the build reports it as dead.
@@ -80,7 +80,7 @@ request's checks ([architecture.md](../architecture.md#ci) lists what each workf
 `srcExclude: ['dev/**']` in `docs/.vitepress/config.js` keeps `docs/dev/` out of the build. A
 developer doc is plain GitHub markdown: one H1, no frontmatter, relative links to other developer
 docs and to repo files. The build's dead link check does not read `docs/dev/`. The `linkcheck`
-pre-commit hook, `scripts/linkcheck.py`, checks those links instead: each relative link must name a
+pre-commit hook, `tools/scripts/linkcheck.py`, checks those links instead: each relative link must name a
 file in the repo, and a heading that file has. It does not open web addresses, so check those by
 hand. The developer index is [docs/dev/index.md](../index.md).
 
@@ -111,5 +111,5 @@ pages a short time later.
 - **An image works in a preview on Windows and not in CI.** The case of its path differs from the
   file name. Windows ignores the difference, and the Linux runner of the Docs job does not.
 - **A page is missing from the sidebar.** It has no entry in `themeConfig.sidebar`.
-- **The download links return 404.** `appVersion` names a release that is not published yet. See
-  [release.md](release.md).
+- **The download links name an old version.** The Docs run of the newest release failed or did not start. Start one by hand. It
+  fails in `Find the published versions` when no published release has the files.

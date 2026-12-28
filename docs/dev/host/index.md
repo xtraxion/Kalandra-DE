@@ -10,7 +10,7 @@ missing tests and decisions, which an agent or a contributor can pick up. A host
 code by itself. When a check finds a bug, the bug becomes a refinement, and when it finds a page
 wrong, the page is fixed.
 
-Rule 9 of [AGENTS.md](../../../AGENTS.md#what-every-change-must-pass) says an agent names each
+[app/AGENTS.md](../../../app/AGENTS.md#the-game-is-out-of-reach) says an agent names each
 in-game behavior it could not check and marks it unverified. A behavior that waits for the
 maintainer gets a task here. [runbooks/in-game-check.md](../runbooks/in-game-check.md) is the
 procedure every task here follows: the setup, where the logs are, and what to press and see for each
@@ -35,7 +35,7 @@ behavior. [ADR-0008](../adr/ADR-0008-developer-docs-layout.md) gives the layout.
 5. **File what the run opened.** A bug the run found becomes a refinement with the log lines it
    produced, named in this task's History. A new check gets a file here with the next free number.
 6. **Add a new task to this list by hand**, with its number, title and link, in the same commit as
-   its file. `scripts/backlogcheck.py` checks that the list and the task files match: each file
+   its file. `tools/scripts/backlogcheck.py` checks that the list and the task files match: each file
    listed once, in number order, with its heading as the title and one status from the list below.
    It also checks each file against the template below: one of each `**Name:**` line, a Needs line
    that starts as the template's does, a link as the Origin, a date as Verified, and a History of
@@ -78,7 +78,7 @@ A check is not a design, so it has more outcomes than a refinement:
 - 001: [A price check in the game matches the price files at kalandra.ashoal.com](tasks/001-price-check-against-price-service.md)
 - 002: [The overlay attaches to the game window in each display mode](tasks/002-overlay-attaches-to-game.md)
 - 003: [The overlay key, focus and hiding behave as the pages say](tasks/003-overlay-key-and-focus.md)
-- 004: [The game copies item text with the advanced item descriptions key](tasks/004-copy-with-advanced-descriptions.md)
+- 004: [The game copies item text with its advanced descriptions](tasks/004-copy-with-advanced-descriptions.md)
 - 005: [The price check window opens, stays and closes as the pages say](tasks/005-price-check-window.md)
 - 006: [Trade site sign-in, bot check and listing marks through Kalandra](tasks/006-trade-site-sign-in.md)
 - 007: [Chat commands do in the game what the pages say](tasks/007-chat-commands.md)
@@ -98,3 +98,4 @@ A check is not a design, so it has more outcomes than a refinement:
 - 021: [Stash prices reads, prices and marks the tab in the game as the pages say](tasks/021-stash-detection.md)
 - 022: [Expedition prices show beside the rewards of a stone in the game](tasks/022-expedition-prices.md)
 - 023: [The overlay covers the game window at every display scale](tasks/023-overlay-display-scale.md)
+- 024: [The buttons of an Xbox controller work while the game has the focus](tasks/024-xbox-controller.md)

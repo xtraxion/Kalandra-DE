@@ -6,6 +6,8 @@ title: Download
 import { useData } from 'vitepress'
 
 const { theme } = useData()
+const version = theme.value.downloadVersion ?? theme.value.appVersion
+const macVersion = theme.value.macVersion ?? version
 </script>
 
 Download Kalandra only from this page or from the
@@ -14,15 +16,13 @@ contain malware.
 
 | Download | Updates itself |
 | --- | --- |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-Setup-${theme.appVersion}.exe`">Windows 10 or later (installer)</a> | Yes |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}.exe`">Windows 10 or later (portable)</a> | No |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}.AppImage`">Linux (AppImage)</a> | Yes |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}-universal.dmg`">macOS 13 or later (dmg)</a> | No |
+| <a :href="`${theme.github.releasesUrl}/download/v${version}/Kalandra-Setup-${version}.exe`">Windows 10 or later (installer)</a> | Yes |
+| <a :href="`${theme.github.releasesUrl}/download/v${version}/Kalandra-${version}.exe`">Windows 10 or later (portable)</a> | No |
+| <a :href="`${theme.github.releasesUrl}/download/v${version}/Kalandra-${version}.AppImage`">Linux (AppImage)</a> | Yes |
+| <a :href="`${theme.github.releasesUrl}/download/v${macVersion}/Kalandra-${macVersion}-universal.dmg`">macOS 13 or later (dmg)</a> | No |
 
-These links download version {{ theme.appVersion }}. If a link returns an error, open the
-[releases page](https://github.com/xtraxion/Kalandra-DE/releases), which lists every published version. The macOS
-file is added after the others, so its link can return an error for some hours after a new version, and version 0.19.1
-has none.
+These links download version {{ version }}, and version {{ macVersion }} for macOS, whose file is added some time after the
+others. The [releases page](https://github.com/xtraxion/Kalandra-DE/releases) lists every published version.
 
 The portable download runs without being installed. It starts slower than an installed copy because it unpacks
 itself on each start. The macOS file is a universal build that runs on both Intel and Apple silicon Macs.
@@ -100,16 +100,17 @@ that file and rename it to `config.json`.
 
 ## Moving from Exiled Exchange 2
 
-Kalandra installs beside Exiled Exchange 2 and keeps its settings in its own folder. To copy your Exiled Exchange 2
-settings on Windows:
+Kalandra installs beside Exiled Exchange 2 and keeps its settings in its own folder. To bring your settings over, with
+your widgets, their searches and your images:
 
-1. Download the Windows installer above and install Kalandra.
-2. Start Kalandra once, so that it creates the folder `%APPDATA%\kalandra`. Then quit it: right-click its tray icon
-   and click **Quit**.
-3. Quit Exiled Exchange 2.
-4. Copy the `apt-data` folder from `%APPDATA%\exiled-exchange-2` to `%APPDATA%\kalandra`, replacing the one there if
-   it exists. Your settings are then in `%APPDATA%\kalandra\apt-data\config.json`.
-5. Start Kalandra.
+1. Quit Exiled Exchange 2, so that the two do not use the same hotkeys.
+2. In Kalandra, open Settings, **General** and click **Import settings from Exiled Exchange 2** at the end of the page. The
+   button shows only when Kalandra finds those settings on your computer.
+3. Click **Save** to use them, or **Cancel** to keep yours.
+
+The import replaces all your Kalandra settings. Kalandra first saves a copy of them as
+`config-before-import-<date and time>.json` in [its settings folder](#where-kalandra-keeps-your-settings). To go back, quit
+Kalandra and rename that file to `config.json`. The files of Exiled Exchange 2 do not change.
 
 ## Moving from Awakened PoE Trade (Path of Exile 1)
 
@@ -118,9 +119,7 @@ Windows:
 
 1. Download the Windows installer above and install Kalandra.
 2. Start Kalandra.
-3. Start Path of Exile 2, so that the game writes its config file
-   `Documents\My Games\Path of Exile 2\poe2_production_Config.ini`. Kalandra reads that file to learn the game's
-   advanced item descriptions key.
+3. Start Path of Exile 2.
 4. When the notification "Is ready and running in background" appears over the game, quit Path of Exile 2 and
    Kalandra.
 5. Copy the `apt-data` folder from `%APPDATA%\awakened-poe-trade` to `%APPDATA%\kalandra`, replacing the one there if
