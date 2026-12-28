@@ -1,6 +1,6 @@
-# ![Mirror of Kalandra](./renderer/public/icon.png) Kalandra
+# ![Mirror of Kalandra](./app/renderer/public/icon.png) Kalandra
 
-[![GitHub Downloads (specific asset, latest release)](https://img.shields.io/github/downloads/xtraxion/Kalandra-DE/latest/Kalandra-Setup-0.25.2.exe?style=plastic)](https://tooomm.github.io/github-release-stats/?username=xtraxion&repository=Kalandra-DE)
+[![GitHub Downloads (specific asset, latest release)](https://img.shields.io/github/downloads/xtraxion/Kalandra-DE/latest/Kalandra-Setup-0.28.1.exe?style=plastic)](https://tooomm.github.io/github-release-stats/?username=xtraxion&repository=Kalandra-DE)
 [![GitHub Tag](https://img.shields.io/github/v/tag/xtraxion/Kalandra-DE?style=plastic&label=latest%20version)](https://github.com/xtraxion/Kalandra-DE/releases/latest)
 [![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/xtraxion/Kalandra-DE/latest/master?style=plastic)](https://github.com/xtraxion/Kalandra-DE/commits/master/)
 [![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-3b82f6)](LICENSE)
@@ -9,6 +9,8 @@ A Path of Exile 2 overlay for price checking items, with widgets for maps, stash
 
 Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) by Kvan7, which is a fork of
 [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) by SnosMe.
+
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
 The only official download sites are <https://xtraxion.github.io/Kalandra-DE/download> and
 <https://github.com/xtraxion/Kalandra-DE/releases>. Any other location is not official and may be malicious.
@@ -36,7 +38,7 @@ value setting: [how to set it up](https://xtraxion.github.io/Kalandra-DE/stash-p
 ### Expedition prices
 
 Open an Expedition Remnant and press a hotkey: Kalandra shows a price beside each reward in the list, so you see which
-one is worth making. It works on Windows with the English game client, and is off by default:
+one is worth making. It works on Windows, and is off by default:
 [how to turn it on](https://xtraxion.github.io/Kalandra-DE/expedition-prices).
 
 ![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](./docs/reference-images/ExpeditionPrices.png)
@@ -58,7 +60,7 @@ Kalandra installs beside both and keeps its settings in its own folder. The
 
 ### Development
 
-See [DEVELOPING.md](./DEVELOPING.md) to run and build the app, and [docs/dev/](./docs/dev/index.md) for the
+See [developing.md](./docs/dev/developing.md) to run and build the app, and [docs/dev/](./docs/dev/index.md) for the
 architecture, the decisions and the module docs. The rules every change follows are in [AGENTS.md](./AGENTS.md).
 
 ### Acknowledgments

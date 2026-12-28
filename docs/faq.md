@@ -6,7 +6,7 @@ title: FAQ
 
 ### Where can I change the settings and the league?
 
-In Path of Exile 2, press the overlay key (`Shift + Space` by default) and click the cog icon. The league is on the
+In Path of Exile 2, press the overlay key (`Shift + Space` by default) and click the cog icon, or click **Settings** in the [tray menu](/settings#tray-menu). The league is on the
 **Price check** page. A click on the title bar of the price check window opens that page directly.
 [Settings](/settings) describes every page.
 
@@ -48,7 +48,7 @@ window each time you press their hotkey, and keeps none. The
 key press.
 
 Kalandra sends key presses to the game only after you press a key, click or turn the mouse wheel. For example, it
-presses `Ctrl + Alt + C` to copy an item when you press the price check hotkey, and an arrow key for each mouse wheel
+presses `Ctrl + C` to copy an item when you press the price check hotkey, and an arrow key for each mouse wheel
 step when stash tab scrolling is on. Read the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy)
 to decide.
 
@@ -108,9 +108,8 @@ the item, follow [No item text found](/nothing-happens#no-item-text-found).
 
 ### Why does a sound play when I price check an item?
 
-Discord's clip shortcut reacts to the keys Kalandra presses to copy an item: `Ctrl`, the game's advanced item
-descriptions key (`Alt` by default) and `C`. In Discord, change the clip shortcut to keys that do not include
-`Alt + C`.
+Another program, such as Discord with its clip shortcut, reacts to the keys Kalandra presses to copy an item: `Ctrl + C`,
+or your hotkey's own keys. In that program, change the shortcut to other keys.
 
 ## Game and language
 
@@ -132,7 +131,7 @@ page. Its **Language** setting must match the game's language. Another game lang
 that language before Kalandra can read its items. A translation of the interface alone is not enough.
 
 The interface text of each language is in
-[`renderer/public/data`](https://github.com/xtraxion/Kalandra-DE/tree/master/renderer/public/data), one
+[`app/renderer/public/data`](https://github.com/xtraxion/Kalandra-DE/tree/master/app/renderer/public/data), one
 `app_i18n.json` per language. Text missing from a language shows in English.
 
 ### Why does the price check show another item with the same name?

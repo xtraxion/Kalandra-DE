@@ -7,7 +7,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 ## Public contract
 
-### The capture (`main/src/windowing/GameCapture.ts`)
+### The capture (`app/main/src/windowing/GameCapture.ts`)
 
 - `GameCapture.handleRequest(request, answer)` handles each `navigator.mediaDevices.getDisplayMedia()` request of
   the default session. `main.ts` passes it to `session.defaultSession.setDisplayMediaRequestHandler()`.
@@ -26,15 +26,15 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `update(enabled, windowTitle)` takes `stashCapture` or `expeditionPrices`, and `windowTitle`, of
   `CLIENT->MAIN::update-host-config` through `passHostConfig()` ([ipc.md](ipc.md)).
 
-### The hotkey in the page (`renderer/src/web/screen-reading/`)
+### The hotkey in the page (`app/renderer/src/web/screen-reading/`)
 
-- `game-frame.ts`: `captureFrame(env)` asks for the capture, waits up to 3 seconds for the first frame, copies it and stops
+- `game-frame.ts`: `captureFrame(env)` asks for the capture, waits up to 3 seconds in all for its start and its first frame, copies it and stops
   every track, also after a failure. `readGameWindow()` is that with the page's video element and `OffscreenCanvas`, and
   returns a `GameFrame`: its `size`, and `read(area)`, which draws the top left part at `scale` without smoothing.
 - `use-screen-reader.ts`: `useScreenReader()` is the app's one handler of `MAIN->CLIENT::widget-action` with the targets
-  in `ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
+  in `app/ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
   the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known,
-  as after a start without an area in the end of the log, it tries both. It reads nothing when no feature can use the frame.
+  as after a start without an area in the end of the log, it tries both. A frame of another area without rewards or a Ritual also goes to the stash detector, since the log can be that of another install. It reads nothing when no feature can use the frame.
 - It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
   `reading-button`. A change of the area hides both, and a hideout calls `enterHideout()` of the reader.
 - `button`, drawn by `OpenButton.vue` while the game is active, reads the window as the hotkey does, one picture per click: main gives
@@ -43,14 +43,19 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - Controller buttons start the same reading as the hotkey: [renderer-controller.md](renderer-controller.md).
 - `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for 5 seconds
   (`REMINDER_MS`) after the player enters a hideout or a logbook, or for 8 seconds (`RESULT_MS`) what a press did not
-  find or why it failed. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
+  find or why it failed. For 10 seconds (`BLOCKED_MS`) after the last block, once per start, it says that the trade site refused a search of the
+  queue with status 403 (`queueBlocks` in `stash-prices/queue-block.ts`), and names the alternative price checking where
+  that can help. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
+- `price-overlay.ts`: `overlayPrices(config)` returns which prices are on: those with their own switch on while `Config.priceOverlay`
+  (false, the `< 63` step) is on. Every feature reads its switch through it. `priceOverlayModel()` is the main switch: it turns all
+  of them on when none is, and sets the menu button of the stash prices widget. `PriceSwitch.vue` is the switch of each page. `readLogModel()`, the switch of `readClientLog` on the General page, turns the main one off with it, and so does `suggestedPriceModel()`, the estimated value.
 - `settings.ts`: `Config.screenReading` holds `key` (F6), `hideStashNote` (true, and false in a config from before 0.23.0), `hideRemnantNote`
-  (false) and `showButton` (true, the `< 57` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
-  else F6, or none when the config uses F6 for something else. `settings-price-overlay.vue` is the
+  (false), `showButton` (true, the `< 57` step) and `buttonOnRight` (false, the `< 62` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
+  else F6, or none when the config uses F6 for something else. `ClientLogBox.vue`, also on the Leveling page, asks for `readClientLog`, without which, or the estimated value, the main switch cannot go on, and names the `log-problem` that main sent. `settings-price-overlay.vue` is the
   page with the hotkey, the button and what else both features share, and `ScreenNoteOption.vue` the note beside
   the settings of each feature.
 
-### The input that closes it (`ReadingInput.ts`, `ButtonShield.ts` in `main/src/windowing/`)
+### The input that closes it (`ReadingInput.ts`, `ButtonShield.ts` in `app/main/src/windowing/`)
 
 - `ReadingInput` handles `OVERLAY->MAIN::reading-shown`: `buttons` (areas of the screen in CSS pixels, each with an `id`),
   `closeOnClick` and `closeOnWheel` (`any`, `ctrl` or `never`), or null. While it is not null and the game is active it sends
@@ -62,7 +67,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   On 2026-12-23 `WindowFromPoint()` returned such a window, and it answered `WM_MOUSEACTIVATE` with
   `MA_NOACTIVATEANDEAT`. Windows makes it at least 38 pixels high, so it can cover a little more than its button.
 
-### The grid (`renderer/src/web/stash-prices/stash-grid.ts`)
+### The grid (`app/renderer/src/web/stash-prices/stash-grid.ts`)
 
 - The Path of Exile 2 UI scales with the window height, and the stash panel is on the left. `GRID_LEFT`, `GRID_TOP`
   and `GRID_CELL` give a normal tab's grid as fractions of the height: at 1920 x 1080 its top left corner is at
@@ -76,12 +81,13 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   1920 x 1080.
 - The controller layout has its grid elsewhere, and larger: at 2560 x 1440 the corner is at 311, 229 in a folder and 311, 224
   outside one, and a cell is 72 pixels wide, from four screenshots. `TabLayout` holds `quad`, `folder` and `controller`, the
-  things that place a grid, and `GRID_PLACES` lists the four places.
+  things that place a grid, and `GRID_PLACES` lists the four places. Beside 16:9 this layout moves right by 0.43 of the
+  extra width (`CONTROLLER_SHIFT`), from one screenshot of a 3838 x 2091 game on Linux; other shapes are not measured.
 - A normal tab has 12 cells on a side and a quad tab 24, in the same area. `needsQuad(listings)` returns true when a
   listing reaches past the 12th column or row (`x + w` or `y + h` above 12). The trade site does not name the kind of a
   tab, so other tabs need the frame or the setting.
-- `stashGrid(view, layout, correction)` returns the grid (`left`, `top`, `cell`) in CSS pixels of the overlay, which
-  covers the game window's client area, for a `Viewport` (the overlay's CSS size and its device pixel ratio). A
+- `stashGrid(view, layout, correction, blackBar)` returns the grid (`left`, `top`, `cell`) in CSS pixels of the overlay, which
+  covers the game window's client area, moved right by the black bar, for a `Viewport` (the overlay's CSS size and its device pixel ratio). A
   `GridCorrection` adds `left`, `top` and `cell` (the cell of a normal tab) in pixels of the game window (`unit`
   `px`, divided by the device pixel ratio) or in percent of the window height (`%`). A value that is not a number
   counts as 0, and a cell stays at least 1 pixel wide.
@@ -91,6 +97,10 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `sampleArea(frame, normal)` returns the part of the frame to read, from its top left corner to the far corner of
   the grid, and the scale that makes a quad cell 32 pixels wide (`SAMPLE_CELL`), or 1 when it is narrower in the
   frame. At 16 pixels a test put the corner samples on the grid lines.
+
+- `leftBlackBar(frame, mapping)` in `black-bar.ts` returns the width of the black bar on the left, which the game draws when
+  its picture is narrower than the window: the columns whose pixels are all at 10 or less. It reads the left half.
+  It is tested on drawn pictures only. Other parts of the app do not use it ([refinement 133](../refinements/tasks/133-black-bars-outside-the-stash.md)).
 
 ### The lines of the grid (`grid-lines.ts`)
 
@@ -143,12 +153,14 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `show(frame)` maps the overlay into the frame with `frameMapping()`, reads `sampleArea()`, and runs `readGridLayout()` and
   `readLayouts()`. It returns `tab` and opens the marks when a layout shows the tab. When the account has more listings
   than were read (`hasUnread()`), 90% of the item cells are enough, since each cell of an unread item looks like a
-  difference. Otherwise it returns `other-tab`, `no-items` before there is a listing, or `no-grid`, and opens nothing. A
-  grid that the frame shows places `quad` and `folder` also then, for the alignment view. Without a frame, `show(null)`
+  difference. Otherwise it returns `other-tab`, or `no-items` before there is a listing, and opens the grid that the frame shows with
+  the items of the picture. `mismatch` holds that result until the marks hide or another picture shows, and listings that need a quad
+  tab do not change such a grid. Without a grid it returns `no-grid` and opens nothing. On `no-grid` it measures the black
+  bar and looks once more beside it, in the same frame. It keeps a bar that showed a grid until the window size changes. Without a frame, `show(null)`
   opens the marks where the state is.
 - `update()` places the grid for the settings, the listings and the window size, and closes the marks while the widget is
   off. Listings that need a quad tab set `quad`, and it stays when the item past the 12th column goes. Before both, and
-  after the tab name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` is true and `controller` false.
+  after the tab name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` and `controller` are the `folderTab` and `controllerLayout` settings.
 - `useStashDetector()` is the app's one detector, a `createGlobalState`, and calls `update()` when one of those changes.
 - After `tab`, the screen reader calls `tabOpened()` of the stash reader, for up to 3 checks, and after `other-tab` and
   `no-items` for one, since the listings can be older than the tab.
@@ -157,10 +169,10 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 ### The settings (`widget.ts`, `DetectionSettings.vue`)
 
-- `StashPricesWidget` has `captureEnabled` (true, **Detect tab automatically**), `quadTab` (false) and
-  `gridCorrection` (`unit` `px`, `left`, `top` and `cell` 0), which the `< 46` and `< 50` steps add
+- `StashPricesWidget` has `captureEnabled` (true, **Detect tab automatically**), `quadTab` (false), `folderTab` (false), `controllerLayout` (false) and
+  `gridCorrection` (`unit` `px`, `left`, `top` and `cell` 0), which the `< 46`, `< 50`, `< 64` and `< 65` steps set
   ([config.md](config.md)).
-- `DetectionSettings.vue` has the capture checkbox, the quad tab setting while the capture does not find the tab, and the grid correction: a unit and the left,
+- `DetectionSettings.vue` has the capture checkbox, the quad tab, folder and controller settings while the capture does not find the tab, and the grid correction: a unit and the left,
   top and cell size values, each limited to -1000 to 1000 by `clampCorrection()`, a value that is not a number being 0.
   Under them, **Show grid** sets `alignmentView`, which draws every cell of the grid over the game.
 
@@ -174,12 +186,12 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 **Dependencies.** Electron's `session`, `desktopCapturer`, `BrowserWindow` and `screen`, `uiohook-napi`, the client log,
 and the listings of the reader ([renderer-stash-prices.md](renderer-stash-prices.md)).
 
-**Tests.** In `main/specs/`, `game-capture.test.ts` sends requests through a fake desktop on each platform: with and without
+**Tests.** In `app/main/specs/`, `game-capture.test.ts` sends requests through a fake desktop on each platform: with and without
 a press, late, twice, with a key held down, from other frames, for audio, and with no window of the title.
 `reading-input.test.ts` sends mouse and key events through the fake hook, also at 150% display scale, and
 `button-shield.test.ts` reads the windows that cover the buttons. `shortcuts.test.ts` checks `onTrigger`.
 
-In `renderer/specs/web/`, `screen-reading/game-frame.test.ts` checks that every way out of the capture ends it, and
+In `app/renderer/specs/web/`, `screen-reading/game-frame.test.ts` checks that every way out of the capture ends it, and
 `screen-reading/use-screen-reader.test.ts` presses the hotkey over pictures of a panel, a stash, another tab and neither in
 each kind of area, counts the readings, and reads the notes and what main is told. In `stash-prices/`,
 `stash-detector.test.ts` shows drawn tabs of each layout, another tab, unread items, a grid correction and a scaled

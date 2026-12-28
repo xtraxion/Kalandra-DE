@@ -57,7 +57,14 @@ body:
       label: Version
       description: What version of Kalandra are you running? You can see this in Settings -> About
       options:
-        - 0.25.2
+        - 0.28.1
+        - 0.28.0
+        - 0.27.3
+        - 0.27.2
+        - 0.27.1
+        - 0.27.0
+        - 0.26.1
+        - 0.26.0
         - 0.25.1
         - 0.25.0
         - 0.24.3
@@ -93,7 +100,7 @@ body:
     id: item
     attributes:
       label: Item Copy text
-      description: Copy the item's text and paste it here. To copy it, hover over the item in the game and press `Ctrl + Alt + C`. If the bug is not about an item, write "None". A report about an item that says "None" here is ignored.
+      description: Copy the item's text and paste it here. To copy it, hover over the item in the game and press `Ctrl + C`. If the bug is not about an item, write "None". A report about an item that says "None" here is ignored.
       render: shell
     validations:
       required: true
